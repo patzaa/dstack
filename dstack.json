@@ -1,7 +1,7 @@
 {
   "name": "dstack",
   "version": "0.1.0",
-  "zweck": "Baukasten für Dienste, über die Claude sicher mit eigenen Daten arbeitet",
+  "zweck": "Zentrale Wissensdatenbank für mehrere Agenten, mit Datenanalyse an einer Stelle",
   "bausteine": {
     "db": {
       "version": "0.1.0",

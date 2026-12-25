@@ -1,11 +1,13 @@
 <p align="center">
-  <img src="docs/kopf.svg" alt="DStack: ein Baukasten für Dienste, über die Claude sicher mit eigenen Daten arbeitet" width="100%">
+  <img src="docs/kopf.svg" alt="DStack: zentrale Wissensdatenbank für mehrere Agenten, mit Datenanalyse an einer Stelle" width="100%">
 </p>
 
-**DStack** ist ein Baukasten aus kleinen, geprüften Teilen. Daraus entsteht ein Dienst auf dem eigenen Rechner: Claude liest und ändert
-Daten über feste Werkzeuge, Dateien werden ausgelesen und zugeordnet, unklare Fälle landen auf einer Prüfliste, und ein Dashboard zeigt
-den Stand. Python, Postgres und sonst wenig.
+**DStack verbindet mehrere Agenten mit einer zentralen Wissensdatenbank und wertet alle Daten an einer Stelle aus.** Dateien, Mails und
+Scans fließen in ein gemeinsames Postgres auf dem eigenen Rechner. Agenten lesen und ändern dort über feste Werkzeuge, unklare Fälle
+landen auf einer Prüfliste, und ein Dashboard zeigt den Stand. Gebaut ist das als Baukasten aus kleinen, geprüften Teilen.
 
+- **Mehrere Agenten, ein Wissen:** Claude Desktop über die mitgelieferte Erweiterung, andere Agenten direkt über MCP. Jeder Zugang hat ein
+  eigenes Token und eine eigene Rolle.
 - **Modular:** 14 Bausteine, die man einzeln kopiert. Der Code gehört danach dem Dienst.
 - **Getrennt:** Jede Instanz hat eigene Datenbank, eigene Schlüssel und eigene Sicherung. Der Code ist für alle derselbe.
 - **Nachvollziehbar:** Jeder Aufruf gehört zu einer Person und steht im Protokoll. Änderungen lassen sich zurücknehmen.
