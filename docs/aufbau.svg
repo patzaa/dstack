@@ -43,10 +43,11 @@
 <rect x="944.5" y="728.5" width="151" height="71" rx="12" fill="#FFFFFF" stroke="#D4D4D8"/><text x="1020.0" y="760" font-size="17" font-weight="700" fill="#18181B" text-anchor="middle">Sicherung</text><text x="1020.0" y="780" font-size="14" fill="#52525B" text-anchor="middle">eigener Ordner</text>
 <rect x="1152.5" y="728.5" width="359" height="71" rx="12" fill="#FFFFFF" stroke="#D4D4D8"/><text x="1332.0" y="760" font-size="17" font-weight="700" fill="#18181B" text-anchor="middle">Eigener Passwortspeicher</text><text x="1332.0" y="780" font-size="14" fill="#52525B" text-anchor="middle">persönliche Tokens, Schlüssel</text>
 <text x="64" y="91" font-size="40" font-weight="700" fill="#18181B">Ein Baukasten für alle, die Daten jeder Instanz getrennt</text>
-<text x="64" y="132" font-size="20" font-weight="400" fill="#52525B">Blau ist für alle gleich und wird einmal gepflegt. Weiß gehört nur einer Instanz.</text>
+<text x="64" y="132" font-size="20" font-weight="400" fill="#52525B">Eine Instanz ist eine Firma, ein Department oder ein Team. Blau ist für alle gleich, Weiß gehört nur einer</text>
+<text x="64" y="160" font-size="20" font-weight="400" fill="#52525B">Instanz.</text>
 <text x="88" y="219" font-size="18" font-weight="700" fill="#1E3A8A">DStack, für alle gleich</text>
-<text x="528" y="219" font-size="18" font-weight="700" fill="#18181B">Instanz A</text>
-<text x="528" y="555" font-size="18" font-weight="700" fill="#18181B">Instanz B</text>
-<text x="528" y="891" font-size="18" font-weight="700" fill="#18181B">Jede weitere Instanz</text>
+<text x="528" y="219" font-size="18" font-weight="700" fill="#18181B">Instanz A, zum Beispiel eine Firma</text>
+<text x="528" y="555" font-size="18" font-weight="700" fill="#18181B">Instanz B, zum Beispiel ein Department</text>
+<text x="528" y="891" font-size="18" font-weight="700" fill="#18181B">Jede weitere Instanz, zum Beispiel ein Team</text>
 <text x="528" y="923" font-size="18" font-weight="400" fill="#52525B">Ein neuer Ordner mit einer Datei. Kein neuer Code, kein Eingriff bei den anderen.</text>
 </svg>

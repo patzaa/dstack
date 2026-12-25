@@ -9,7 +9,8 @@ landen auf einer Prüfliste, und ein Dashboard zeigt den Stand. Gebaut ist das a
 - **Mehrere Agenten, ein Wissen:** Claude Desktop über die mitgelieferte Erweiterung, andere Agenten direkt über MCP. Jeder Zugang hat ein
   eigenes Token und eine eigene Rolle.
 - **Modular:** 14 Bausteine, die man einzeln kopiert. Der Code gehört danach dem Dienst.
-- **Getrennt:** Jede Instanz hat eigene Datenbank, eigene Schlüssel und eigene Sicherung. Der Code ist für alle derselbe.
+- **Getrennt:** Jede Firma, jedes Department oder jedes Team bekommt eine eigene Instanz mit eigener Datenbank, eigenen Schlüsseln und
+  eigener Sicherung. Der Code ist für alle derselbe.
 - **Nachvollziehbar:** Jeder Aufruf gehört zu einer Person und steht im Protokoll. Änderungen lassen sich zurücknehmen.
 - **Vollständig:** Keine Datei geht still verloren. Eine Bilanz zählt nach jeder Stufe nach.
 
@@ -20,7 +21,8 @@ landen auf einer Prüfliste, und ein Dashboard zeigt den Stand. Gebaut ist das a
 
 ![Ein gemeinsamer Baukasten, darunter getrennte Instanzen mit eigener Kette, Datenbank, Sicherung und eigenem Dienst](docs/aufbau.svg)
 
-Eine **Instanz** ist ein Ordner mit einer Datei, `instanz.toml`. Darin stehen Name, Adressen, Module und Quellen, nie ein Geheimnis.
+Eine **Instanz** kann eine einzelne Firma, ein Department oder ein Team sein. Technisch ist sie ein Ordner mit einer Datei, `instanz.toml`.
+Darin stehen Name, Adressen, Module und Quellen, nie ein Geheimnis.
 
 ## Schnellstart
 

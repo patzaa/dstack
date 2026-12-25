@@ -6,7 +6,7 @@
 | --- | --- |
 | **Baustein** | Ein kleines Modul in `registry/`, das in einen Dienst kopiert wird |
 | **Dienst** | Ein Programm aus Bausteinen und eigener Fachlogik. Die Vorlage liegt in `dienste/vorlage` |
-| **Instanz** | Ein laufender Dienst mit eigenen Daten. Beschrieben in `instanz.toml` |
+| **Instanz** | Eine Firma, ein Department oder ein Team: ein laufender Dienst mit eigenen Daten, beschrieben in `instanz.toml` |
 | **Modul** | Eine Gruppe von Werkzeugen und Seiten, die eine Instanz ein- oder ausschaltet |
 | **Quelle** | Ein Ordner, der eingelesen wird |
 | **Stufe** | Ein Schritt der Kette. Nach jeder Stufe wird gezählt |
