@@ -387,7 +387,7 @@ def dauerbetrieb(i: Instanz, *angaben: str) -> None:
         datei = ordner / f"{label}.plist"
         datei.write_bytes(plistlib.dumps(inhalt))
         ruf("launchctl", "bootstrap", bereich, datei)
-        if inhalt.get("KeepAlive"):  # launchd schiebt RunAtLoad manchmal auf, etwa bei gesperrtem Bildschirm
+        if inhalt.get("KeepAlive"):  # RunAtLoad allein reicht nach einer abgebrochenen Abmeldung nicht
             ruf("launchctl", "kickstart", f"{bereich}/{label}")
 
 

@@ -78,5 +78,9 @@ Die Sicherung gehört auf eine andere Platte als der Betriebsordner (`[ordner]` 
 ## Dauerbetrieb
 
 `scripts/dstack dienste <kürzel> --einschalten` richtet launchd ein: Postgres und Dienst dauernd, Einlesen und Sicherung nach Uhrzeit.
-Unter hoher Last oder bei gesperrtem Bildschirm kann macOS einen Neustart nach einem Absturz aufschieben. Deshalb von außen auf `/gesund`
-prüfen; `launchctl kickstart gui/$(id -u)/dstack.<kürzel>.dienst` startet sofort. Auf Linux gibt es noch keine Entsprechung.
+Auf Linux gibt es noch keine Entsprechung.
+
+**Auf dem Rechner die automatische Abmeldung ausschalten** (Systemeinstellungen, Datenschutz & Sicherheit, Weitere Optionen). Sonst beendet
+macOS nach der eingestellten Zeit alle Dienste. Bricht ein Programm die Abmeldung ab, startet launchd abgestürzte Dienste und Aufträge mit
+festem Abstand nicht mehr von selbst, bis sich jemand neu anmeldet. Zu erkennen an `on-demand count = 1` in `launchctl print gui/$(id -u)`.
+Bis dahin startet `launchctl kickstart gui/$(id -u)/dstack.<kürzel>.dienst` von Hand. Von außen auf `/gesund` prüfen.
