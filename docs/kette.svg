@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-label="DStack: Kette mit Bilanz" font-family="Urbanist, Inter, system-ui, -apple-system, 'Segoe UI', sans-serif">
+<title>DStack: Kette mit Bilanz</title>
+<rect width="1600" height="1000" fill="#FAFBFC"/>
+<rect x="40.5" y="320.5" width="1519" height="223" rx="16" fill="#F1F6FE" stroke="#C3D6F7"/>
+<path d="M204 240L204 272" stroke="#71717A" stroke-width="2" fill="none"/>
+<path d="M502 240L502 272" stroke="#71717A" stroke-width="2" fill="none"/>
+<path d="M800 240L800 272" stroke="#71717A" stroke-width="2" fill="none"/>
+<path d="M1098 240L1098 272" stroke="#71717A" stroke-width="2" fill="none"/>
+<path d="M1396 240L1396 272" stroke="#71717A" stroke-width="2" fill="none"/>
+<path d="M204 272L1396 272" stroke="#71717A" stroke-width="2" fill="none"/>
+<path d="M800 272L800 313" stroke="#71717A" stroke-width="2" fill="none"/><path d="M800 319l-4.5 -8h9z" fill="#71717A"/>
+<path d="M204 496L204 601" stroke="#71717A" stroke-width="2" fill="none"/><path d="M204 607l-4.5 -8h9z" fill="#71717A"/>
+<path d="M334 440L365 440" stroke="#3B6FD4" stroke-width="2" fill="none"/><path d="M371 440l-8 -4.5v9z" fill="#3B6FD4"/>
+<path d="M502 496L502 601" stroke="#71717A" stroke-width="2" fill="none"/><path d="M502 607l-4.5 -8h9z" fill="#71717A"/>
+<path d="M632 440L663 440" stroke="#3B6FD4" stroke-width="2" fill="none"/><path d="M669 440l-8 -4.5v9z" fill="#3B6FD4"/>
+<path d="M800 496L800 601" stroke="#71717A" stroke-width="2" fill="none"/><path d="M800 607l-4.5 -8h9z" fill="#71717A"/>
+<path d="M930 440L961 440" stroke="#3B6FD4" stroke-width="2" fill="none"/><path d="M967 440l-8 -4.5v9z" fill="#3B6FD4"/>
+<path d="M1098 496L1098 601" stroke="#71717A" stroke-width="2" fill="none"/><path d="M1098 607l-4.5 -8h9z" fill="#71717A"/>
+<path d="M1228 440L1259 440" stroke="#3B6FD4" stroke-width="2" fill="none"/><path d="M1265 440l-8 -4.5v9z" fill="#3B6FD4"/>
+<path d="M1396 496L1396 601" stroke="#71717A" stroke-width="2" fill="none"/><path d="M1396 607l-4.5 -8h9z" fill="#71717A"/>
+<path d="M218 680L218 721" stroke="#71717A" stroke-width="2" fill="none"/><path d="M218 727l-4.5 -8h9z" fill="#71717A"/>
+<path d="M606 680L606 721" stroke="#71717A" stroke-width="2" fill="none"/><path d="M606 727l-4.5 -8h9z" fill="#71717A"/>
+<path d="M994 680L994 721" stroke="#71717A" stroke-width="2" fill="none"/><path d="M994 727l-4.5 -8h9z" fill="#71717A"/>
+<path d="M1382 680L1382 721" stroke="#71717A" stroke-width="2" fill="none"/><path d="M1382 727l-4.5 -8h9z" fill="#71717A"/>
+<path d="M218 808L218 865" stroke="#71717A" stroke-width="2" fill="none"/><path d="M218 871l-4.5 -8h9z" fill="#71717A"/>
+<path d="M606 808L606 865" stroke="#71717A" stroke-width="2" fill="none"/><path d="M606 871l-4.5 -8h9z" fill="#71717A"/>
+<path d="M994 808L994 865" stroke="#71717A" stroke-width="2" fill="none"/><path d="M994 871l-4.5 -8h9z" fill="#71717A"/>
+<path d="M1382 808L1382 865" stroke="#71717A" stroke-width="2" fill="none"/><path d="M1382 871l-4.5 -8h9z" fill="#71717A"/>
+<rect x="64.5" y="184.5" width="279" height="55" rx="12" fill="#FFFFFF" stroke="#D4D4D8"/><text x="204.0" y="218" font-size="17" font-weight="700" fill="#18181B" text-anchor="middle">Ordner</text>
+<rect x="362.5" y="184.5" width="279" height="55" rx="12" fill="#FFFFFF" stroke="#D4D4D8"/><text x="502.0" y="218" font-size="17" font-weight="700" fill="#18181B" text-anchor="middle">Laufwerke</text>
+<rect x="660.5" y="184.5" width="279" height="55" rx="12" fill="#FFFFFF" stroke="#D4D4D8"/><text x="800.0" y="218" font-size="17" font-weight="700" fill="#18181B" text-anchor="middle">Archive</text>
+<rect x="958.5" y="184.5" width="279" height="55" rx="12" fill="#FFFFFF" stroke="#D4D4D8"/><text x="1098.0" y="218" font-size="17" font-weight="700" fill="#18181B" text-anchor="middle">Mails und Anhänge</text>
+<rect x="1256.5" y="184.5" width="279" height="55" rx="12" fill="#FFFFFF" stroke="#D4D4D8"/><text x="1396.0" y="218" font-size="17" font-weight="700" fill="#18181B" text-anchor="middle">Scans</text>
+<rect x="74.5" y="384.5" width="259" height="111" rx="12" fill="#DBEAFE" stroke="#93B4F0"/><text x="204.0" y="426" font-size="17" font-weight="700" fill="#1E3A8A" text-anchor="middle">Bestand</text><text x="204.0" y="446" font-size="14" fill="#1E40AF" text-anchor="middle">Ist jede Datei gemeldet, auch jede</text><text x="204.0" y="466" font-size="14" fill="#1E40AF" text-anchor="middle">unbekannte Art?</text>
+<rect x="372.5" y="384.5" width="259" height="111" rx="12" fill="#DBEAFE" stroke="#93B4F0"/><text x="502.0" y="426" font-size="17" font-weight="700" fill="#1E3A8A" text-anchor="middle">Auspacken</text><text x="502.0" y="446" font-size="14" fill="#1E40AF" text-anchor="middle">Ist jedes Teil aus Archiven und Mails</text><text x="502.0" y="466" font-size="14" fill="#1E40AF" text-anchor="middle">da?</text>
+<rect x="670.5" y="384.5" width="259" height="111" rx="12" fill="#DBEAFE" stroke="#93B4F0"/><text x="800.0" y="426" font-size="17" font-weight="700" fill="#1E3A8A" text-anchor="middle">Text</text><text x="800.0" y="446" font-size="14" fill="#1E40AF" text-anchor="middle">Ist jede Seite gelesen, auch jeder</text><text x="800.0" y="466" font-size="14" fill="#1E40AF" text-anchor="middle">Scan?</text>
+<rect x="968.5" y="384.5" width="259" height="111" rx="12" fill="#DBEAFE" stroke="#93B4F0"/><text x="1098.0" y="436" font-size="17" font-weight="700" fill="#1E3A8A" text-anchor="middle">Zuordnung</text><text x="1098.0" y="456" font-size="14" fill="#1E40AF" text-anchor="middle">Gehört jede Datei zu einem Ziel?</text>
+<rect x="1266.5" y="384.5" width="259" height="111" rx="12" fill="#FFFFFF" stroke="#D4D4D8"/><text x="1396.0" y="426" font-size="17" font-weight="700" fill="#18181B" text-anchor="middle">Eigene Stufe</text><text x="1396.0" y="446" font-size="14" fill="#52525B" text-anchor="middle">Eine Zeile Code, die Bilanz zählt sie</text><text x="1396.0" y="466" font-size="14" fill="#52525B" text-anchor="middle">mit</text>
+<rect x="40.5" y="608.5" width="1519" height="71" rx="12" fill="#18181B" stroke="#18181B"/><text x="800.0" y="640" font-size="20" font-weight="700" fill="#FFFFFF" text-anchor="middle">Bilanz</text><text x="800.0" y="660" font-size="14" fill="#D4D4D8" text-anchor="middle">Jede Datei und jedes Teil hat in jeder Stufe genau einen Zustand</text>
+<rect x="40.5" y="728.5" width="355" height="79" rx="12" fill="#DCFCE7" stroke="#86CF9F"/><text x="218.0" y="764" font-size="17" font-weight="700" fill="#14532D" text-anchor="middle">ok</text><text x="218.0" y="784" font-size="14" fill="#166534" text-anchor="middle">verarbeitet</text>
+<rect x="428.5" y="728.5" width="355" height="79" rx="12" fill="#F4F4F5" stroke="#C4C4CC"/><text x="606.0" y="764" font-size="17" font-weight="700" fill="#18181B" text-anchor="middle">bewusst</text><text x="606.0" y="784" font-size="14" fill="#52525B" text-anchor="middle">ausgelassen, mit Grund und Name</text>
+<rect x="816.5" y="728.5" width="355" height="79" rx="12" fill="#FEE2E2" stroke="#EFA3A3"/><text x="994.0" y="764" font-size="17" font-weight="700" fill="#7F1D1D" text-anchor="middle">fehler</text><text x="994.0" y="784" font-size="14" fill="#991B1B" text-anchor="middle">gescheitert, mit Grund, erneut versuchbar</text>
+<rect x="1204.5" y="728.5" width="355" height="79" rx="12" fill="#FEF3C7" stroke="#E5BE5C"/><text x="1382.0" y="764" font-size="17" font-weight="700" fill="#78350F" text-anchor="middle">offen</text><text x="1382.0" y="784" font-size="14" fill="#92400E" text-anchor="middle">der Rest: wird nie geschrieben, nur ausgerechnet</text>
+<rect x="40.5" y="872.5" width="743" height="71" rx="12" fill="#DCFCE7" stroke="#86CF9F"/><text x="412.0" y="904" font-size="17" font-weight="700" fill="#14532D" text-anchor="middle">Stufe geht auf</text><text x="412.0" y="924" font-size="14" fill="#166534" text-anchor="middle">Die Kette läuft weiter</text>
+<rect x="816.5" y="872.5" width="743" height="71" rx="12" fill="#FEF3C7" stroke="#E5BE5C"/><text x="1188.0" y="904" font-size="17" font-weight="700" fill="#78350F" text-anchor="middle">Die Kette hält an</text><text x="1188.0" y="924" font-size="14" fill="#92400E" text-anchor="middle">Ursache beheben, auf der Prüfliste entscheiden oder mit Grund ausnehmen</text>
+<text x="64" y="91" font-size="40" font-weight="700" fill="#18181B">Keine Datei verschwindet still</text>
+<text x="64" y="132" font-size="20" font-weight="400" fill="#52525B">Alle Quellen gehen durch eine Kette. Nach jeder Stufe zählt die Bilanz nach und hält bei einer Lücke an.</text>
+<text x="64" y="355" font-size="18" font-weight="700" fill="#1E3A8A">Die Kette</text>
+</svg>

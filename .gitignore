@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+.DS_Store
+personen.toml
+*.log
+ca.pem
+# Eigene Instanzen gehören in ein eigenes, privates Repository ($DSTACK_INSTANZEN)
+instanzen/*
+!instanzen/muster/

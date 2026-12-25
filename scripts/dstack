@@ -1,0 +1,434 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.13"
+# ///
+"""DStack bedienen. Eine Instanz ist ein Ordner mit instanz.toml unter instanzen/ (oder unter $DSTACK_INSTANZEN).
+
+scripts/dstack neu <kürzel> "<Name>"             Einstellungen anlegen, mit freien Ports
+scripts/dstack liste | pruefen                   alle Instanzen zeigen | auf Fehler und Zusammenstöße prüfen
+scripts/dstack aufbauen <kürzel>                 Postgres, Rollen, Tabellen; auch nach jeder neuen Version (wiederholbar)
+scripts/dstack person <kürzel> anlegen <kennung> <rolle> [--agent]    fragt das Token verdeckt ab, speichert nur den Hash
+scripts/dstack person <kürzel> sperren <kennung> | liste
+scripts/dstack start <kürzel>                    Dienst im Vordergrund
+scripts/dstack dienste <kürzel> [--einschalten | --ausschalten]    Dauerbetrieb (launchd) zeigen, (neu) starten, beenden
+scripts/dstack module | kette | bilanz <kürzel>  Module nennen | Quellen einlesen | Stand je Stufe
+scripts/dstack ausnehmen <kürzel> <stufe> <quelle> <schlüssel> <kennung> "<Grund>"
+scripts/dstack freigabe <kürzel> <nr> <kennung>  Vorschau zeigen und als Mensch entscheiden
+scripts/dstack tls <kürzel>                      öffentliches Zertifikat neben instanz.toml ablegen
+scripts/dstack paket <kürzel>                    Erweiterung für Claude Desktop nach dist/
+scripts/dstack sichern <kürzel> einrichten | nacht | voll | probe
+scripts/dstack zurueck <kürzel> --zeit "2027-01-15 14:30" | --stoppen
+scripts/dstack postgres <kürzel> start | stop | neustart | vordergrund
+"""
+
+import contextlib
+import fcntl
+import getpass
+import hashlib
+import json
+import os
+import plistlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import tomllib
+from collections.abc import Iterator
+from pathlib import Path
+
+WURZEL = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(WURZEL / "registry/instanz"))
+sys.dont_write_bytecode = True
+
+from instanz import KUERZEL, Instanz, InstanzFehler, aus_daten, fehlende_module, laden, zusammenstoesse  # noqa: E402
+
+INSTANZEN = Path(os.environ.get("DSTACK_INSTANZEN") or WURZEL / "instanzen").expanduser().resolve()
+PACKER = "@anthropic-ai/mcpb@2.1.2"
+ORTE = (Path("/opt/homebrew/opt/postgresql@18/bin"), Path("/usr/lib/postgresql/18/bin"))
+PG = next((o for o in ORTE if o.is_dir()), Path(shutil.which("initdb") or "/usr/bin/initdb").parent)
+# launchd setzt keine Sprache; ohne sie startet Postgres auf dem Mac nicht
+UMGEBUNG = {**os.environ, "LC_ALL": "en_US.UTF-8" if sys.platform == "darwin" else "C.UTF-8"}
+SOCKET_MAX = 100  # Unix-Sockets vertragen gut 100 Zeichen
+
+
+def ruf(*befehl: object, **mehr) -> str:
+    r = subprocess.run([str(b) for b in befehl], env=UMGEBUNG | mehr, capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(f"{Path(str(befehl[0])).name} gescheitert: {(r.stderr or r.stdout).strip()[-800:]}")
+    return r.stdout
+
+
+# ---------------------------------------------------------------- Instanzen
+
+
+def alle() -> list[Instanz]:
+    return [laden(d) for d in sorted(INSTANZEN.glob("*/instanz.toml"))]
+
+
+def eine(kuerzel: str) -> Instanz:
+    if not KUERZEL.fullmatch(kuerzel):
+        raise InstanzFehler(f"Kein Kürzel: {kuerzel}")
+    return laden(INSTANZEN / kuerzel)
+
+
+def neu(kuerzel: str, name: str) -> None:
+    ziel = INSTANZEN / kuerzel / "instanz.toml"
+    if ziel.parent.exists():
+        raise InstanzFehler(f"{ziel.parent} gibt es schon")
+    bestand = [i for i in alle() if i.kuerzel != "muster"]
+    text = (WURZEL / "instanzen/muster/instanz.toml").read_text(encoding="utf-8")
+    port = max([8855, *(int(i.lokal.rpartition(":")[2]) for i in bestand)]) + 10
+    werte = {
+        "kuerzel": json.dumps(kuerzel),
+        "name": json.dumps(name, ensure_ascii=False),
+        "lokal": f'"127.0.0.1:{port}"',
+        "dashboard_port": str(max([47910, *(i.dashboard_port for i in bestand)]) + 1),
+    }
+    for feld, wert in werte.items():
+        text = re.sub(rf"^{feld} = (\"[^\"]*\"|\d+)", lambda _, f=feld, w=wert: f"{f} = {w}", text, count=1, flags=re.M)
+    text = text.replace("dstack/muster", f"dstack/{kuerzel}").replace("Muster-Daten", f"{name}-Daten")
+    aus_daten(tomllib.loads(text), ziel)  # erst prüfen, dann schreiben
+    ziel.parent.mkdir(parents=True)
+    ziel.write_text(text, encoding="utf-8")
+    print(f"{ziel} angelegt. Module und Quellen eintragen, dann: scripts/dstack aufbauen {kuerzel}")
+
+
+def pruefen() -> None:
+    instanzen = alle()
+    fehler = [f"{i.datei.parent.name}: Ordner und Kürzel ({i.kuerzel}) müssen gleich heißen" for i in instanzen]
+    fehler = [f for f, i in zip(fehler, instanzen, strict=True) if i.datei.parent.name != i.kuerzel]
+    fehler += zusammenstoesse([i for i in instanzen if i.kuerzel != "muster"])
+    bekannt = {ordner: ruf(programm(i), "module").split() for i in instanzen for ordner in [i.dienst]}
+    for i in instanzen:
+        fehler += [f"{i.kuerzel}: Modul {m} gibt es in {i.dienst} nicht" for m in fehlende_module(i, bekannt[i.dienst])]
+    if fehler:
+        sys.exit("\n".join(fehler))
+    print(f"{len(instanzen)} Instanzen, keine Fehler")
+
+
+# ---------------------------------------------------------------- Dienst
+
+
+def dienst_ordner(i: Instanz) -> Path:
+    ordner = (WURZEL / Path(i.dienst).expanduser()).resolve()
+    if not (ordner / "pyproject.toml").is_file():
+        raise InstanzFehler(f"instanz.dienst: {ordner} ist kein Dienst")
+    return ordner
+
+
+def paketname(i: Instanz) -> str:
+    return tomllib.loads((dienst_ordner(i) / "pyproject.toml").read_text())["project"]["name"].replace("-", "_")
+
+
+def programm(i: Instanz) -> Path:
+    ordner = dienst_ordner(i)
+    befehl = ordner / ".venv/bin" / paketname(i)
+    if not befehl.exists():
+        ruf("uv", "sync", "-q", "--project", ordner)
+    return befehl
+
+
+def dienst(i: Instanz, *angaben: str) -> None:
+    """Der Dienst übernimmt diesen Prozess: Signale und Eingaben kommen direkt bei ihm an."""
+    befehl = programm(i)
+    os.execve(befehl, [befehl.name, *angaben], UMGEBUNG | {"DSTACK_INSTANZ": str(i.datei)})  # noqa: S606
+
+
+# ---------------------------------------------------------------- Postgres
+
+
+def eigenes(i: Instanz) -> Path:
+    if not i.db_eigen:
+        raise InstanzFehler(f"{i.kuerzel} nutzt ein vorhandenes Postgres ({i.db_host}), das verwaltet DStack nicht")
+    return i.betrieb / "pg/daten"
+
+
+def laeuft(i: Instanz) -> bool:
+    return subprocess.run([PG / "pg_isready", "-q", "-h", i.db_host, "-p", str(i.db_port)], env=UMGEBUNG).returncode == 0
+
+
+def postgres_anlegen(i: Instanz) -> bool:
+    """Ein eigener Server je Instanz, nur über einen Socket erreichbar. Rührt einen vorhandenen nie an."""
+    daten, ich, paket = eigenes(i), getpass.getuser(), paketname(i)
+    if (daten / "PG_VERSION").exists():
+        return False
+    daten.parent.mkdir(parents=True, exist_ok=True)
+    daten.parent.chmod(0o700)
+    anmeldung = ("--auth-local=peer", "--auth-host=reject")
+    ruf(PG / "initdb", "-D", daten, "-U", ich, "-E", "UTF8", f"--locale={UMGEBUNG['LC_ALL']}", "--data-checksums", *anmeldung)
+    with (daten / "postgresql.conf").open("a") as d:
+        d.write(
+            f"\n# DStack\nlisten_addresses = ''\nport = {i.db_port}\nunix_socket_directories = '{i.db_host}'\n"
+            "unix_socket_permissions = 0700\nmax_connections = 60\n"
+        )
+    rollen = [f"laufzeit_{paket}", f"migrate_{paket}"]
+    (daten / "pg_hba.conf").write_text(
+        f"# DStack: nur Socket, nur dieser Benutzer des Betriebssystems\nlocal all {','.join(rollen)} peer map=dstack\n"
+        f"local all {ich} peer\nlocal replication {ich} peer\n"
+    )
+    (daten / "pg_ident.conf").write_text("".join(f"dstack {ich} {r}\n" for r in rollen))
+    return True
+
+
+def postgres(i: Instanz, was: str) -> None:
+    daten = eigenes(i)
+    if was == "vordergrund":
+        os.execve(PG / "postgres", ["postgres", "-D", str(daten)], UMGEBUNG)  # noqa: S606
+    if was in ("stop", "neustart") and laeuft(i):
+        ruf(PG / "pg_ctl", "-D", daten, "-w", "-m", "fast", "stop")
+    if was in ("start", "neustart") and not laeuft(i):
+        # Die Ausgabe nicht einfangen: Postgres erbt sie, und der Aufruf käme sonst nie zurück
+        befehl = [PG / "pg_ctl", "-D", daten, "-w", "-l", daten.parent / "postgres.log", "start"]
+        if subprocess.run(befehl, env=UMGEBUNG, stdout=subprocess.DEVNULL).returncode:
+            sys.exit(f"Postgres startet nicht, siehe {daten.parent / 'postgres.log'}")
+
+
+def aufbauen(i: Instanz) -> None:
+    for feld, ordner in (("betrieb", f"{i.betrieb}/pg"), ("sicherung", f"{i.sicherung}/zurueck/s")):
+        if len(f"{ordner}/.s.PGSQL.0000") > SOCKET_MAX:
+            raise InstanzFehler(f"ordner.{feld} ist zu lang: Der Socket von Postgres darf höchstens {SOCKET_MAX} Zeichen haben")
+    i.betrieb.mkdir(parents=True, exist_ok=True)
+    i.betrieb.chmod(0o700)
+    if i.db_eigen:
+        print("Postgres " + ("angelegt" if postgres_anlegen(i) else "vorhanden"))
+        postgres(i, "start")
+    ruf("uv", "sync", "-q", "--project", dienst_ordner(i))
+    psql = (PG / "psql", "-h", i.db_host, "-p", i.db_port, "-d", "postgres", "-AtXq", "-v", "ON_ERROR_STOP=1")
+    if ruf(*psql, "-c", f"SELECT 1 FROM pg_database WHERE datname = '{i.datenbank}'").strip():  # noqa: S608
+        print("Datenbank vorhanden")
+    else:
+        ruf(PG / "createdb", "-h", i.db_host, "-p", i.db_port, "-T", "template0", i.datenbank)
+        print("Datenbank angelegt")
+    for schritt in ("rollen", "migrieren"):
+        print(ruf(programm(i), schritt, DSTACK_INSTANZ=str(i.datei)).strip())
+    if not i.personen.exists():
+        personen_schreiben(i, [])
+    print(f"Module: {' '.join(sorted(i.module)) or 'keine'}")
+
+
+# ---------------------------------------------------------------- Personen
+
+
+def personen_lesen(i: Instanz) -> list[dict]:
+    return tomllib.loads(i.personen.read_text(encoding="utf-8")).get("person", []) if i.personen.exists() else []
+
+
+def personen_schreiben(i: Instanz, personen: list[dict]) -> None:
+    """Ganz oder gar nicht, nur für den Betriebsbenutzer lesbar."""
+    zeilen = ["# Verwaltet mit scripts/dstack person. Hier stehen nur Hashes, nie ein Token.\n"]
+    zeilen += ["\n[[person]]\n" + "".join(f"{k} = {json.dumps(v)}\n" for k, v in p.items()) for p in personen]
+    nr, name = tempfile.mkstemp(prefix=".personen-", dir=i.betrieb)  # mkstemp vergibt 0600
+    with os.fdopen(nr, "w", encoding="utf-8") as f:
+        f.writelines(zeilen)
+    os.replace(name, i.personen)
+
+
+@contextlib.contextmanager
+def gesperrt(i: Instanz) -> Iterator[None]:
+    with (i.betrieb / ".personen.sperre").open("w") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        yield
+
+
+def person(i: Instanz, *angaben: str) -> None:
+    ist_agent = "--agent" in angaben
+    with gesperrt(i):
+        personen = personen_lesen(i)
+        match [x for x in angaben if x != "--agent"]:
+            case ["liste"]:
+                for p in personen:
+                    art = "Agent" if p.get("ist_agent") else "Mensch"
+                    print(f"{p['kennung']:20} {p['rolle']:14} {art:8} {'aktiv' if p.get('aktiv', True) else 'gesperrt'}")
+                return
+            case ["anlegen", kennung, rolle]:
+                if not re.fullmatch(r"[a-z][a-z0-9_]{1,30}", kennung):
+                    raise InstanzFehler("Kennung: kleine Buchstaben, Ziffern und _")
+                if any(p["kennung"] == kennung for p in personen):
+                    raise InstanzFehler(f"{kennung} gibt es schon")
+                frage = "Token aus dem Passwortspeicher (mindestens 32 Zeichen, Eingabe bleibt unsichtbar): "
+                token = (getpass.getpass(frage) if sys.stdin.isatty() else sys.stdin.readline()).strip()
+                if len(token) < 32:
+                    raise InstanzFehler("Das Token ist zu kurz: mindestens 32 zufällige Zeichen")
+                summe = hashlib.sha256(token.encode()).hexdigest()
+                eintrag = {"kennung": kennung, "rolle": rolle, "token_sha256": summe, "ist_agent": ist_agent, "aktiv": True}
+                personen_schreiben(i, [*personen, eintrag])
+            case ["sperren", kennung]:
+                if not any(p["kennung"] == kennung for p in personen):
+                    raise InstanzFehler(f"{kennung} gibt es nicht")
+                personen_schreiben(i, [p | {"aktiv": False} if p["kennung"] == kennung else p for p in personen])
+            case _:
+                sys.exit("person <kürzel> anlegen <kennung> <rolle> [--agent] | sperren <kennung> | liste")
+    print("Gespeichert, gilt sofort.")
+
+
+# ---------------------------------------------------------------- Sicherung
+
+
+def sicherung(i: Instanz, skript: str, *angaben: str) -> None:
+    umgebung = {
+        "DSTACK_KUERZEL": i.kuerzel,
+        "DSTACK_DB": i.datenbank,
+        "DSTACK_SICHERUNG": str(i.sicherung),
+        "DSTACK_SICHERUNG_NETZ": i.sicherung_netz,
+        "DSTACK_PROBE_TABELLE": f"app_{paketname(i)}.protokoll",
+        "DSTACK_MELDEN": i.meldung,
+        "DSTACK_PG": str(PG),
+        "PGHOST": i.db_host,
+        "PGPORT": str(i.db_port),
+    }
+    befehl = ["zsh", str(WURZEL / f"infra/sicherung/{skript}.zsh"), *angaben]
+    os.execve("/bin/zsh", befehl, UMGEBUNG | umgebung)  # noqa: S606
+
+
+def sichern(i: Instanz, was: str) -> None:
+    skripte = {
+        "einrichten": ("archiv-einrichten",),
+        "nacht": ("sicherung",),
+        "voll": ("basissicherung",),
+        "probe": ("wiederherstellen", "--probe"),
+    }
+    if was not in skripte:
+        sys.exit(f"sichern <kürzel> {' | '.join(skripte)}")
+    sicherung(i, *skripte[was])
+
+
+# ---------------------------------------------------------------- Erweiterung und Dauerbetrieb
+
+
+def tls(i: Instanz) -> None:
+    ziel = i.datei.parent / "ca.pem"
+    ziel.write_text(ruf(programm(i), "ca", DSTACK_INSTANZ=str(i.datei)))
+    print(f"{ziel} (öffentlich, gehört in die Erweiterung)")
+
+
+def erweiterung(i: Instanz, ziel: Path) -> str:
+    """Legt die fertige Erweiterung als Ordner an und gibt ihre Version zurück."""
+    shutil.copytree(WURZEL / "registry/bruecke", ziel, dirs_exist_ok=True)
+    for datei in ziel.rglob("*.js*"):
+        text = i.einsetzen(datei.read_text(encoding="utf-8"))
+        if "⟦" in text:
+            sys.exit(f"{datei.name}: Platzhalter ohne Wert")
+        datei.write_text(text, encoding="utf-8")
+    if i.lan:
+        ca = i.datei.parent / "ca.pem"
+        if not ca.is_file():
+            raise InstanzFehler(f"ca.pem fehlt, erst: scripts/dstack tls {i.kuerzel}")
+        if "PRIVATE KEY" in ca.read_text():
+            sys.exit(f"{ca} enthält einen privaten Schlüssel")
+        shutil.copy(ca, ziel / "server/ca.pem")
+    return json.loads((ziel / "manifest.json").read_text())["version"]
+
+
+def paket(i: Instanz) -> None:
+    ausgabe = WURZEL / "dist"
+    ausgabe.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory() as arbeit:
+        ordner = Path(arbeit) / "erweiterung"
+        datei = ausgabe / f"{i.kuerzel}-{erweiterung(i, ordner)}.mcpb"
+        ruf("npx", "-y", PACKER, "validate", ordner / "manifest.json")
+        ruf("npx", "-y", PACKER, "pack", ordner, datei)
+    print(datei)
+
+
+def dienste(i: Instanz) -> dict[str, dict]:
+    """Was im Dauerbetrieb läuft. Jede Instanz hat ihren eigenen Satz mit eigenem Log."""
+    aus = {}
+
+    def dazu(name: str, *befehl: str, **wann: object) -> None:
+        label = f"dstack.{i.kuerzel}.{name}"
+        log = str(Path.home() / f"Library/Logs/{label}.log")
+        pfad = f"{Path(shutil.which('uv') or '/opt/homebrew/bin/uv').parent}:/opt/homebrew/bin:/usr/bin:/bin"
+        aus[label] = {
+            "Label": label,
+            "ProgramArguments": [str(WURZEL / "scripts/dstack"), befehl[0], i.kuerzel, *befehl[1:]],
+            "EnvironmentVariables": {"PATH": pfad, "DSTACK_INSTANZEN": str(INSTANZEN)},
+            "StandardOutPath": log,
+            "StandardErrorPath": log,
+            **wann,
+        }
+
+    # ExitTimeOut: ohne die Angabe beendet launchd nach 5 Sekunden mit Gewalt, mitten in laufenden Aufrufen
+    dauernd = {"RunAtLoad": True, "KeepAlive": True, "ThrottleInterval": 15, "ExitTimeOut": 60}
+    if i.db_eigen:
+        dazu("postgres", "postgres", "vordergrund", **dauernd)
+    dazu("dienst", "start", **dauernd)
+    if i.quellen:
+        dazu("kette", "kette", StartCalendarInterval={"Hour": 20, "Minute": 0})
+    dazu("sicherung", "sichern", "nacht", StartCalendarInterval={"Hour": 2, "Minute": 30})
+    dazu("vollsicherung", "sichern", "voll", StartCalendarInterval={"Hour": 3, "Minute": 30})
+    dazu("rueckspielprobe", "sichern", "probe", StartCalendarInterval={"Weekday": 0, "Hour": 5, "Minute": 0})
+    return aus
+
+
+def dauerbetrieb(i: Instanz, *angaben: str) -> None:
+    if angaben not in ((), ("--einschalten",), ("--ausschalten",)):
+        sys.exit("dienste <kürzel> [--einschalten | --ausschalten]")
+    bereich, ordner = f"gui/{os.getuid()}", Path.home() / "Library/LaunchAgents"
+    soll = dienste(i)
+    for label, inhalt in soll.items():
+        print(f"{label:36} {' '.join(inhalt['ProgramArguments'][1:])}")
+    if not angaben:
+        return
+    for datei in sorted(ordner.glob(f"dstack.{i.kuerzel}.*.plist")):  # auch, was es inzwischen nicht mehr gibt
+        subprocess.run(["launchctl", "bootout", f"{bereich}/{datei.stem}"], capture_output=True)
+        for _ in range(300):  # launchd meldet sich zurück, bevor der Dienst zu Ende ist
+            if subprocess.run(["launchctl", "print", f"{bereich}/{datei.stem}"], capture_output=True).returncode:
+                break
+            time.sleep(0.25)
+        datei.unlink()
+    if angaben == ("--ausschalten",):
+        return
+    if i.db_eigen:
+        postgres(i, "stop")  # ab jetzt startet launchd Postgres
+    ordner.mkdir(parents=True, exist_ok=True)
+    for label, inhalt in soll.items():
+        datei = ordner / f"{label}.plist"
+        datei.write_bytes(plistlib.dumps(inhalt))
+        ruf("launchctl", "bootstrap", bereich, datei)
+        if inhalt.get("KeepAlive"):  # launchd schiebt RunAtLoad manchmal auf, etwa bei gesperrtem Bildschirm
+            ruf("launchctl", "kickstart", f"{bereich}/{label}")
+
+
+# ---------------------------------------------------------------- Befehle
+
+
+def main() -> None:
+    try:
+        match sys.argv[1:]:
+            case ["neu", kuerzel, name]:
+                neu(kuerzel, name)
+            case ["liste"]:
+                for i in alle():
+                    print(f"{i.kuerzel:16} {i.name:32} {i.adresse:28} {' '.join(sorted(i.module))}")
+            case ["pruefen"]:
+                pruefen()
+            case ["aufbauen", k]:
+                aufbauen(eine(k))
+            case ["person", k, *angaben] if angaben:
+                person(eine(k), *angaben)
+            case [("start" | "module" | "kette" | "bilanz") as was, k]:
+                dienst(eine(k), was)
+            case [("ausnehmen" | "freigabe") as was, k, *angaben]:
+                dienst(eine(k), was, *angaben)
+            case ["dienste", k, *angaben]:
+                dauerbetrieb(eine(k), *angaben)
+            case ["tls", k]:
+                tls(eine(k))
+            case ["paket", k]:
+                paket(eine(k))
+            case ["sichern", k, was]:
+                sichern(eine(k), was)
+            case ["zurueck", k, *angaben] if angaben and angaben[0] in ("--zeit", "--stoppen"):
+                sicherung(eine(k), "wiederherstellen", *angaben)
+            case ["postgres", k, ("start" | "stop" | "neustart" | "vordergrund") as was]:
+                postgres(eine(k), was)
+            case _:
+                sys.exit(__doc__)
+    except InstanzFehler as fehler:
+        sys.exit(str(fehler))
+
+
+if __name__ == "__main__":
+    main()

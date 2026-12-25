@@ -1,0 +1,42 @@
+[project]
+name = "vorlage"
+version = "0.1.0"
+description = "Vorlage für einen Dienst mit DStack"
+requires-python = ">=3.13"
+dependencies = [
+    "anyio>=4",
+    "cryptography>=46",
+    "httpx>=0.28",
+    "mcp>=2.3,<3",
+    "psycopg[binary]>=3.3",
+    "psycopg-pool>=3.3",
+    "pypdf>=6",
+    "starlette>=1",
+    "uvicorn>=0.40",
+]
+
+[project.scripts]
+vorlage = "vorlage.main:main"
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["pytest>=9", "pytest-asyncio>=1.3", "ruff>=0.14"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 130
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "ASYNC"]
+ignore = ["S603", "S607"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106", "ASYNC240"]

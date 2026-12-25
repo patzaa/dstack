@@ -1,0 +1,44 @@
+# Eine Instanz: alles, was sie von anderen unterscheidet. Anlegen mit scripts/dstack neu <kürzel> "<Name>".
+# Hier steht nie ein Geheimnis, nur Verweise: "op://Tresor/Eintrag/Feld" (1Password) oder "env:NAME".
+
+[instanz]
+kuerzel = "muster"
+name = "Muster"
+# produkt = "Muster-Daten"          # Name der Erweiterung und des Dienstes
+# ansprechpartner = "der IT"        # wen Nutzer bei Problemen fragen
+dienst = "dienste/vorlage"          # welcher Dienst läuft; Pfad ab dem Ordner dieses Repositorys oder absolut
+
+[netz]
+lokal = "127.0.0.1:8865"            # auf diesem Rechner, ohne Verschlüsselung
+lan = ""                            # Adresse im eigenen Netz, zum Beispiel "10.0.0.5:8866"; braucht geheimnisse.tls
+hostnamen = []                      # weitere Namen, unter denen der Rechner im Netz erreichbar ist
+dashboard_port = 47911              # auf dem Rechner der Nutzer
+# aufrufe_je_minute = 120
+
+[module]                            # was es gibt: scripts/dstack module <kürzel>
+dateien = true
+pruefliste = true
+dashboard = true
+korrekturen = true
+skills = true
+
+[quellen]                           # Ordner, die eingelesen werden: Name = Pfad
+# eingang = "~/Eingang"
+
+[geheimnisse]
+# tls = "op://Tresor/Eintrag/seed"  # mindestens 32 zufällige Zeichen
+# ereignisse = "op://Tresor/Eintrag/schluessel"
+
+# [ereignisse]
+# ziel = "https://…"                # bekommt unterschriebene Ereignisse, gehört zu geheimnisse.ereignisse
+
+# [ordner]
+# betrieb = "~/.local/share/dstack/muster"        # Postgres und Personen-Datei
+# sicherung = "/Volumes/Extern/sicherung-muster"  # besser eine andere Platte als der Betriebsordner
+# sicherung_netz = "/Volumes/Netz/sicherung"      # zweite Kopie
+
+# [meldung]
+# programm = "~/bin/melden"         # wird bei gescheiterter Sicherung mit Titel und Text aufgerufen
+
+# [texte]                           # eigene Platzhalter für ⟦…⟧ in Werkzeugen und Skills
+# ort = "…"

@@ -1,0 +1,90 @@
+{
+  "quelle": "dstack",
+  "bausteine": {
+    "db": {
+      "version": "0.1.0",
+      "dateien": {
+        "db.py": "7596ba8f5ceac5ca5e9acfb9f5132d35051ec2e3ac20f1569ab156777809cc01"
+      }
+    },
+    "kern": {
+      "version": "0.1.0",
+      "dateien": {
+        "protokoll.py": "b624dbe4dd8915f86352312500bc6c4f4d89f7112e7f61659e4bef551f8a7f44",
+        "dienst.py": "8947ddf20973451eac24860d66fcf83fc8f2c0e4505532c089680ab4ef97d349"
+      }
+    },
+    "anmeldung": {
+      "version": "0.1.0",
+      "dateien": {
+        "anmeldung.py": "239482beb1b085ea55b9d2b37577ef90f4b1e7fef0d536f65d4f49fc91d11e62"
+      }
+    },
+    "ereignisse": {
+      "version": "0.1.0",
+      "dateien": {
+        "ereignisse.py": "056acc4dbfb0149e9a5871986e595e297bed663f8416187467af19c5f5fbeb3c"
+      }
+    },
+    "freigabe": {
+      "version": "0.1.0",
+      "dateien": {
+        "freigabe.py": "a23a131cdb39be77cd423677a86ad34a50495e4ee6ea305187e00a59b25d388d"
+      }
+    },
+    "instanz": {
+      "version": "0.1.0",
+      "dateien": {
+        "instanz.py": "a3ccdda3ee47f6ea1973bc805ad93bbe80fb3c13d2f169aeb9eec399404c331c"
+      }
+    },
+    "tls": {
+      "version": "0.1.0",
+      "dateien": {
+        "tls.py": "fc01475c74fa921fe7e6f55852e14f6af96ce07ef0a836a67a2457092f1dcf35"
+      }
+    },
+    "journal": {
+      "version": "0.1.0",
+      "dateien": {
+        "journal.py": "1729920a40130cb8ec5fb65f549cef55f33d50277057c5e3df5e8eafb1525058"
+      }
+    },
+    "skills": {
+      "version": "0.1.0",
+      "dateien": {
+        "skills.py": "cb11bfba027cea7bcd7b4c645b18cd1f07e91b9c940df0d1c740957867dbc83b"
+      }
+    },
+    "bilanz": {
+      "version": "0.1.0",
+      "dateien": {
+        "bilanz.py": "34f961237a1d1280e6cac4d192019ae37d956d6d2be09213d1a8f75efc9b8a2e"
+      }
+    },
+    "auslesen": {
+      "version": "0.1.0",
+      "dateien": {
+        "auslesen.py": "af3cf15df7f2fa9eb436ee1dfc79f23f76b6ab80ed7a5a527fc38e7412d4be8b"
+      }
+    },
+    "pruefliste": {
+      "version": "0.1.0",
+      "dateien": {
+        "pruefliste.py": "51156f2d62052252253bb04416e29ed6a64c9c915cb891f379cc5c553b7a082f"
+      }
+    },
+    "zuordnung": {
+      "version": "0.1.0",
+      "dateien": {
+        "zuordnung.py": "cd3e797c524c59d531fe1e05a154ba254e5319fdbafbfbb22af2effdd6a11e04"
+      }
+    },
+    "dashboard": {
+      "version": "0.1.0",
+      "dateien": {
+        "dashboard.py": "c95d9d96e8940587aae5f52aef1ed2cc3d22b6fe4e1ec3181d34c8a143b9488a"
+      }
+    }
+  }
+}

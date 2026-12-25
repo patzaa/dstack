@@ -1,0 +1,194 @@
+{
+  "name": "dstack",
+  "version": "0.1.0",
+  "zweck": "Baukasten für Dienste, über die Claude sicher mit eigenen Daten arbeitet",
+  "bausteine": {
+    "db": {
+      "version": "0.1.0",
+      "zweck": "Ein Schema und zwei Rollen je Dienst, Migrationen mit Prüfsumme, Start nur mit eingeschränkter Rolle.",
+      "dateien": [
+        "registry/db/db.py"
+      ],
+      "pakete": [
+        "psycopg[binary]>=3.3",
+        "psycopg-pool>=3.3"
+      ]
+    },
+    "kern": {
+      "version": "0.1.0",
+      "zweck": "Werkzeuge und Seiten mit erzwungener Rollenprüfung und Protokollzeile, abschaltbare Module, Gesundheitsprüfung.",
+      "dateien": [
+        "registry/kern/protokoll.py",
+        "registry/kern/dienst.py"
+      ],
+      "pakete": [
+        "mcp>=2.3,<3",
+        "anyio>=4",
+        "starlette>=1",
+        "uvicorn>=0.40"
+      ],
+      "braucht": [
+        "db"
+      ]
+    },
+    "anmeldung": {
+      "version": "0.1.0",
+      "zweck": "Ein persönliches Token je Person (nur der Hash im Dienst), Host-Prüfung, Aufrufgrenze, sofortiges Sperren.",
+      "dateien": [
+        "registry/anmeldung/anmeldung.py"
+      ],
+      "pakete": [
+        "starlette>=1"
+      ],
+      "braucht": [
+        "kern"
+      ]
+    },
+    "instanz": {
+      "version": "0.1.0",
+      "zweck": "Eine Einstellungsdatei je Instanz, Platzhalter für Texte, Prüfung auf Zusammenstöße. Geheimnisse nur als Verweis.",
+      "dateien": [
+        "registry/instanz/instanz.py"
+      ],
+      "pakete": []
+    },
+    "tls": {
+      "version": "0.1.0",
+      "zweck": "Verschlüsselung im eigenen Netz aus einem einzigen Geheimnis, ohne Schlüssel auf der Platte.",
+      "dateien": [
+        "registry/tls/tls.py"
+      ],
+      "pakete": [
+        "cryptography>=46"
+      ]
+    },
+    "freigabe": {
+      "version": "0.1.0",
+      "zweck": "Ein Ja je Aktion, gebunden an den Fingerabdruck der gezeigten Vorschau.",
+      "dateien": [
+        "registry/freigabe/freigabe.py"
+      ],
+      "pakete": [],
+      "braucht": [
+        "kern"
+      ]
+    },
+    "journal": {
+      "version": "0.1.0",
+      "zweck": "Ändern mit Begründung, altem und neuem Wert, einzeln rücknehmbar.",
+      "dateien": [
+        "registry/journal/journal.py"
+      ],
+      "pakete": [],
+      "braucht": [
+        "kern"
+      ]
+    },
+    "skills": {
+      "version": "0.1.0",
+      "zweck": "Arbeitsanweisungen zentral vorschlagen, freigeben und an alle verteilen.",
+      "dateien": [
+        "registry/skills/skills.py"
+      ],
+      "pakete": [],
+      "braucht": [
+        "kern",
+        "freigabe"
+      ]
+    },
+    "bilanz": {
+      "version": "0.1.0",
+      "zweck": "Eine Kette für alle Quellen. Nach jeder Stufe hat jedes Ding genau einen Zustand.",
+      "dateien": [
+        "registry/bilanz/bilanz.py"
+      ],
+      "pakete": [],
+      "braucht": [
+        "kern"
+      ]
+    },
+    "auslesen": {
+      "version": "0.1.0",
+      "zweck": "Text aus PDF, Office, Mail, Archiv und Text. Teile werden ausgepackt, Unlesbares wird gemeldet.",
+      "dateien": [
+        "registry/auslesen/auslesen.py"
+      ],
+      "pakete": [
+        "pypdf>=6"
+      ],
+      "braucht": [
+        "bilanz"
+      ]
+    },
+    "pruefliste": {
+      "version": "0.1.0",
+      "zweck": "Offene Fragen mit Vorschlägen und Belegen, von Menschen entschieden.",
+      "dateien": [
+        "registry/pruefliste/pruefliste.py"
+      ],
+      "pakete": [],
+      "braucht": [
+        "kern"
+      ]
+    },
+    "zuordnung": {
+      "version": "0.1.0",
+      "zweck": "Dateien nach Regeln einem Ziel zuordnen, Unklares geht auf die Prüfliste.",
+      "dateien": [
+        "registry/zuordnung/zuordnung.py"
+      ],
+      "pakete": [],
+      "braucht": [
+        "auslesen",
+        "pruefliste"
+      ]
+    },
+    "dashboard": {
+      "version": "0.1.0",
+      "zweck": "Übersicht im Browser aus Bilanz, Prüfliste und Protokoll, ohne JavaScript.",
+      "dateien": [
+        "registry/dashboard/dashboard.py"
+      ],
+      "pakete": [],
+      "braucht": [
+        "bilanz",
+        "pruefliste"
+      ]
+    },
+    "ereignisse": {
+      "version": "0.1.0",
+      "zweck": "Ausgangstabelle in derselben Transaktion, signierte Zustellung mit Wiederholung.",
+      "dateien": [
+        "registry/ereignisse/ereignisse.py"
+      ],
+      "pakete": [
+        "httpx>=0.28"
+      ],
+      "braucht": [
+        "db"
+      ]
+    }
+  },
+  "werkzeuge": {
+    "bruecke": {
+      "zweck": "Erweiterung für Claude Desktop: trägt das Token, prüft das Zertifikat, öffnet das Dashboard.",
+      "ort": "registry/bruecke"
+    },
+    "sicherung": {
+      "zweck": "Laufende Sicherung, Rückkehr zu jedem Zeitpunkt, regelmäßige Rückspielprobe.",
+      "ort": "infra/sicherung"
+    },
+    "instanzen": {
+      "zweck": "Instanzen anlegen, aufbauen, starten, sichern und in Dauerbetrieb nehmen.",
+      "ort": "scripts/dstack"
+    },
+    "bausteine": {
+      "zweck": "Bausteine in Dienste kopieren und Abweichungen finden.",
+      "ort": "scripts/bausteine.py"
+    },
+    "neuer_dienst": {
+      "zweck": "Neuen Dienst aus der Vorlage anlegen.",
+      "ort": "scripts/neuer_dienst.py"
+    }
+  }
+}

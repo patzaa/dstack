@@ -1,0 +1,37 @@
+{
+  "manifest_version": "0.3",
+  "name": "dstack-⟦kuerzel⟧",
+  "display_name": "⟦produkt⟧",
+  "version": "0.1.0",
+  "description": "Verbindet Claude mit ⟦produkt⟧.",
+  "author": { "name": "⟦name⟧" },
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.js"],
+      "env": { "DSTACK_TOKEN": "${user_config.token}", "DSTACK_URL": "${user_config.url}" }
+    }
+  },
+  "tools": [],
+  "tools_generated": true,
+  "user_config": {
+    "token": {
+      "type": "string",
+      "title": "Persönliches Token",
+      "description": "Bekommst du von ⟦ansprechpartner⟧.",
+      "sensitive": true,
+      "required": true
+    },
+    "url": {
+      "type": "string",
+      "title": "Adresse",
+      "description": "Nur ändern, wenn ⟦ansprechpartner⟧ es sagt.",
+      "default": "⟦adresse⟧",
+      "required": false
+    }
+  },
+  "compatibility": { "platforms": ["darwin", "win32"] },
+  "license": "UNLICENSED"
+}

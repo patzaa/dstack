@@ -1,0 +1,6 @@
+# Für registry/, scripts/ und infra/. Dienste bringen ihre eigene Einstellung in pyproject.toml mit.
+extend = "dienste/vorlage/pyproject.toml"
+src = ["dienste/vorlage/src", "dienste/vorlage/tests"]
+
+[lint.per-file-ignores]
+"scripts/rauchtest*.py" = ["S101", "E402", "ASYNC240"]
