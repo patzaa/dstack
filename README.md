@@ -1,18 +1,20 @@
 <p align="center">
-  <img src="docs/kopf.svg" alt="DStack: zentrale Wissensdatenbank zum Zusammenführen, Bearbeiten und Transkribieren verschiedener Datentypen, im Zusammenspiel mehrerer Agenten über MCP" width="100%">
+  <img src="docs/kopf.svg" alt="DStack: zentrale Wissensdatenbank zum Zusammenführen, Bearbeiten und Transkribieren verschiedener Datentypen, im Zusammenspiel mehrerer Agenten über MCP. Für Unternehmen, Abteilungen oder Teams" width="100%">
 </p>
 
 **DStack ist eine zentrale Wissensdatenbank zum Zusammenführen, Bearbeiten und Transkribieren verschiedener Datentypen, im Zusammenspiel
-mehrerer Agenten über MCP.** PDFs, Office-Dateien, Mails, Archive und Scans landen in einem gemeinsamen Postgres auf dem eigenen Rechner.
-Dort werden sie an einer Stelle ausgewertet: Agenten arbeiten über feste Werkzeuge, Unklares kommt auf eine Prüfliste, ein Dashboard zeigt
-den Stand. Gebaut ist das als Baukasten aus kleinen, geprüften Teilen.
+mehrerer Agenten über MCP. Für Unternehmen, Abteilungen oder Teams.**
+
+PDFs, Office-Dateien, Mails, Archive und Scans landen in einem gemeinsamen Postgres auf dem eigenen Rechner. Dort werden sie an einer
+Stelle ausgewertet: Agenten arbeiten über feste Werkzeuge, Unklares kommt auf eine Prüfliste, ein Dashboard zeigt den Stand. Gebaut ist das
+als Baukasten aus kleinen, geprüften Teilen.
 
 - **Mehrere Agenten, ein Wissen:** Claude Desktop über die mitgelieferte Erweiterung, andere Agenten direkt über MCP. Jeder Zugang hat ein
   eigenes Token und eine eigene Rolle.
 - **Eigene Texterkennung und lokale Modelle:** Scans und Bilder schreibt ein Modell auf demselben Rechner ab. Bei unklaren Dateien schlägt
   es ein Ziel vor. Dafür verlässt kein Inhalt den Rechner.
 - **Modular:** 15 Bausteine, die man einzeln kopiert. Der Code gehört danach dem Dienst.
-- **Getrennt:** Jede Firma, jedes Department oder jedes Team bekommt eine eigene Instanz mit eigener Datenbank, eigenen Schlüsseln und
+- **Getrennt:** Jedes Unternehmen, jede Abteilung oder jedes Team bekommt eine eigene Instanz mit eigener Datenbank, eigenen Schlüsseln und
   eigener Sicherung. Der Code ist für alle derselbe.
 - **Nachvollziehbar:** Jeder Aufruf gehört zu einer Person und steht im Protokoll. Änderungen lassen sich zurücknehmen.
 - **Vollständig:** Keine Datei geht still verloren. Eine Bilanz zählt nach jeder Stufe nach.
@@ -24,7 +26,7 @@ den Stand. Gebaut ist das als Baukasten aus kleinen, geprüften Teilen.
 
 ![Ein gemeinsamer Baukasten, darunter getrennte Instanzen mit eigener Kette, Datenbank, Sicherung und eigenem Dienst](docs/aufbau.svg)
 
-Eine **Instanz** kann eine einzelne Firma, ein Department oder ein Team sein. Technisch ist sie ein Ordner mit einer Datei, `instanz.toml`.
+Eine **Instanz** kann ein Unternehmen, eine Abteilung oder ein Team sein. Technisch ist sie ein Ordner mit einer Datei, `instanz.toml`.
 Darin stehen Name, Adressen, Module und Quellen, nie ein Geheimnis.
 
 ## Schnellstart

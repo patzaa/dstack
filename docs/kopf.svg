@@ -17,9 +17,10 @@
 <rect x="988.5" y="304.5" width="171" height="63" rx="12" fill="#DCFCE7" stroke="#86CF9F"/><text x="1074.0" y="342" font-size="18" font-weight="700" fill="#14532D" text-anchor="middle">dashboard</text>
 <rect x="1176.5" y="304.5" width="171" height="63" rx="12" fill="#FFFFFF" stroke="#D4D4D8"/><text x="1262.0" y="342" font-size="18" font-weight="700" fill="#18181B" text-anchor="middle">brücke</text>
 <rect x="1364.5" y="304.5" width="171" height="63" rx="12" fill="#FFFFFF" stroke="#D4D4D8"/><text x="1450.0" y="342" font-size="18" font-weight="700" fill="#18181B" text-anchor="middle">sicherung</text>
-<text x="64" y="185" font-size="104" font-weight="700" fill="#18181B">DStack</text>
-<text x="68" y="258" font-size="26" font-weight="400" fill="#52525B">Zentrale Wissensdatenbank zum Zusammenführen,</text>
-<text x="68" y="294" font-size="26" font-weight="400" fill="#52525B">Bearbeiten und Transkribieren verschiedener</text>
-<text x="68" y="330" font-size="26" font-weight="400" fill="#52525B">Datentypen, im Zusammenspiel mehrerer Agenten</text>
-<text x="68" y="366" font-size="26" font-weight="400" fill="#52525B">über MCP.</text>
+<text x="64" y="153" font-size="104" font-weight="700" fill="#18181B">DStack</text>
+<text x="68" y="222" font-size="26" font-weight="400" fill="#52525B">Zentrale Wissensdatenbank zum Zusammenführen,</text>
+<text x="68" y="258" font-size="26" font-weight="400" fill="#52525B">Bearbeiten und Transkribieren verschiedener</text>
+<text x="68" y="294" font-size="26" font-weight="400" fill="#52525B">Datentypen, im Zusammenspiel mehrerer Agenten</text>
+<text x="68" y="330" font-size="26" font-weight="400" fill="#52525B">über MCP.</text>
+<text x="68" y="378" font-size="26" font-weight="700" fill="#18181B">Für Unternehmen, Abteilungen oder Teams.</text>
 </svg>

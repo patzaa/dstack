@@ -1,7 +1,7 @@
 {
   "name": "dstack",
   "version": "0.1.0",
-  "zweck": "Zentrale Wissensdatenbank zum Zusammenführen, Bearbeiten und Transkribieren verschiedener Datentypen, im Zusammenspiel mehrerer Agenten über MCP",
+  "zweck": "Zentrale Wissensdatenbank zum Zusammenführen, Bearbeiten und Transkribieren verschiedener Datentypen, im Zusammenspiel mehrerer Agenten über MCP. Für Unternehmen, Abteilungen oder Teams.",
   "bausteine": {
     "db": {
       "version": "0.1.0",
