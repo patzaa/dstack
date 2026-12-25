@@ -5,19 +5,21 @@
 <rect x="988.5" y="64.5" width="171" height="63" rx="12" fill="#18181B" stroke="#18181B"/><text x="1074.0" y="102" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle">kern</text>
 <rect x="1176.5" y="64.5" width="171" height="63" rx="12" fill="#DBEAFE" stroke="#93B4F0"/><text x="1262.0" y="102" font-size="18" font-weight="700" fill="#1E3A8A" text-anchor="middle">anmeldung</text>
 <rect x="1364.5" y="64.5" width="171" height="63" rx="12" fill="#DBEAFE" stroke="#93B4F0"/><text x="1450.0" y="102" font-size="18" font-weight="700" fill="#1E3A8A" text-anchor="middle">instanz</text>
-<rect x="800.5" y="144.5" width="171" height="63" rx="12" fill="#DBEAFE" stroke="#93B4F0"/><text x="886.0" y="182" font-size="18" font-weight="700" fill="#1E3A8A" text-anchor="middle">tls</text>
-<rect x="988.5" y="144.5" width="171" height="63" rx="12" fill="#DBEAFE" stroke="#93B4F0"/><text x="1074.0" y="182" font-size="18" font-weight="700" fill="#1E3A8A" text-anchor="middle">journal</text>
-<rect x="1176.5" y="144.5" width="171" height="63" rx="12" fill="#FEF3C7" stroke="#E5BE5C"/><text x="1262.0" y="182" font-size="18" font-weight="700" fill="#78350F" text-anchor="middle">freigabe</text>
-<rect x="1364.5" y="144.5" width="171" height="63" rx="12" fill="#DBEAFE" stroke="#93B4F0"/><text x="1450.0" y="182" font-size="18" font-weight="700" fill="#1E3A8A" text-anchor="middle">skills</text>
-<rect x="800.5" y="224.5" width="171" height="63" rx="12" fill="#DBEAFE" stroke="#93B4F0"/><text x="886.0" y="262" font-size="18" font-weight="700" fill="#1E3A8A" text-anchor="middle">ereignisse</text>
-<rect x="988.5" y="224.5" width="171" height="63" rx="12" fill="#DBEAFE" stroke="#93B4F0"/><text x="1074.0" y="262" font-size="18" font-weight="700" fill="#1E3A8A" text-anchor="middle">bilanz</text>
-<rect x="1176.5" y="224.5" width="171" height="63" rx="12" fill="#DBEAFE" stroke="#93B4F0"/><text x="1262.0" y="262" font-size="18" font-weight="700" fill="#1E3A8A" text-anchor="middle">auslesen</text>
+<rect x="800.5" y="144.5" width="171" height="63" rx="12" fill="#DBEAFE" stroke="#93B4F0"/><text x="886.0" y="182" font-size="18" font-weight="700" fill="#1E3A8A" text-anchor="middle">journal</text>
+<rect x="988.5" y="144.5" width="171" height="63" rx="12" fill="#FEF3C7" stroke="#E5BE5C"/><text x="1074.0" y="182" font-size="18" font-weight="700" fill="#78350F" text-anchor="middle">freigabe</text>
+<rect x="1176.5" y="144.5" width="171" height="63" rx="12" fill="#DBEAFE" stroke="#93B4F0"/><text x="1262.0" y="182" font-size="18" font-weight="700" fill="#1E3A8A" text-anchor="middle">skills</text>
+<rect x="1364.5" y="144.5" width="171" height="63" rx="12" fill="#DBEAFE" stroke="#93B4F0"/><text x="1450.0" y="182" font-size="18" font-weight="700" fill="#1E3A8A" text-anchor="middle">ereignisse</text>
+<rect x="800.5" y="224.5" width="171" height="63" rx="12" fill="#DBEAFE" stroke="#93B4F0"/><text x="886.0" y="262" font-size="18" font-weight="700" fill="#1E3A8A" text-anchor="middle">bilanz</text>
+<rect x="988.5" y="224.5" width="171" height="63" rx="12" fill="#DBEAFE" stroke="#93B4F0"/><text x="1074.0" y="262" font-size="18" font-weight="700" fill="#1E3A8A" text-anchor="middle">auslesen</text>
+<rect x="1176.5" y="224.5" width="171" height="63" rx="12" fill="#DBEAFE" stroke="#93B4F0"/><text x="1262.0" y="262" font-size="18" font-weight="700" fill="#1E3A8A" text-anchor="middle">modelle</text>
 <rect x="1364.5" y="224.5" width="171" height="63" rx="12" fill="#DBEAFE" stroke="#93B4F0"/><text x="1450.0" y="262" font-size="18" font-weight="700" fill="#1E3A8A" text-anchor="middle">zuordnung</text>
 <rect x="800.5" y="304.5" width="171" height="63" rx="12" fill="#DBEAFE" stroke="#93B4F0"/><text x="886.0" y="342" font-size="18" font-weight="700" fill="#1E3A8A" text-anchor="middle">pruefliste</text>
 <rect x="988.5" y="304.5" width="171" height="63" rx="12" fill="#DCFCE7" stroke="#86CF9F"/><text x="1074.0" y="342" font-size="18" font-weight="700" fill="#14532D" text-anchor="middle">dashboard</text>
 <rect x="1176.5" y="304.5" width="171" height="63" rx="12" fill="#FFFFFF" stroke="#D4D4D8"/><text x="1262.0" y="342" font-size="18" font-weight="700" fill="#18181B" text-anchor="middle">brücke</text>
 <rect x="1364.5" y="304.5" width="171" height="63" rx="12" fill="#FFFFFF" stroke="#D4D4D8"/><text x="1450.0" y="342" font-size="18" font-weight="700" fill="#18181B" text-anchor="middle">sicherung</text>
 <text x="64" y="185" font-size="104" font-weight="700" fill="#18181B">DStack</text>
-<text x="68" y="258" font-size="26" font-weight="400" fill="#52525B">Zentrale Wissensdatenbank für mehrere Agenten, mit</text>
-<text x="68" y="294" font-size="26" font-weight="400" fill="#52525B">Datenanalyse an einer Stelle.</text>
+<text x="68" y="258" font-size="26" font-weight="400" fill="#52525B">Zentrale Wissensdatenbank zum Zusammenführen,</text>
+<text x="68" y="294" font-size="26" font-weight="400" fill="#52525B">Bearbeiten und Transkribieren verschiedener</text>
+<text x="68" y="330" font-size="26" font-weight="400" fill="#52525B">Datentypen, im Zusammenspiel mehrerer Agenten</text>
+<text x="68" y="366" font-size="26" font-weight="400" fill="#52525B">über MCP.</text>
 </svg>

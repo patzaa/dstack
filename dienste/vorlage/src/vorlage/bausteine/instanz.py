@@ -19,6 +19,8 @@ KUERZEL = re.compile(r"[a-z][a-z0-9]{1,15}")
 PLATZHALTER = re.compile(r"⟦(\w+)⟧")
 # Die Werte landen in JavaScript, HTML, JSON und SQL: Zeichen mit Bedeutung sind deshalb überall verboten
 VERBOTEN = re.compile(r"""["'`\\$<>{}%⟦⟧\x00-\x1f]""")
+EIGENER_RECHNER = re.compile(r"http://(127\.0\.0\.1|localhost):\d{2,5}")
+MODELL = re.compile(r"[A-Za-z0-9][\w./-]*(:[\w.-]+)?")
 GEHEIMNIS = re.compile(r"op://\S.*|env:[A-Z][A-Z0-9_]*")
 
 FELDER = {
@@ -29,6 +31,7 @@ FELDER = {
     "geheimnisse": {"tls", "ereignisse"},
     "ereignisse": {"ziel"},
     "meldung": {"programm"},
+    "modelle": {"adresse", "kontext", "texterkennung", "vorschlaege"},
     "module": None,  # Namen vergibt der Dienst
     "texte": None,  # eigene Platzhalter
     "quellen": None,  # Name im Bestand → Ordner
@@ -62,6 +65,9 @@ class Instanz:
     ereignis_ziel: str
     meldung: str  # Programm, das bei gescheiterter Sicherung mit Titel und Text aufgerufen wird
     geheimnisse: Mapping[str, str] = field(repr=False)
+    modelle: Mapping[str, str]  # Aufgabe → Name des Modells
+    modell_adresse: str
+    modell_kontext: int
     module: frozenset[str]
     quellen: Mapping[str, Path]
     texte: Mapping[str, str]
@@ -139,6 +145,13 @@ def aus_daten(d: Mapping[str, Any], datei: Path) -> Instanz:
     ziel = d.get("ereignisse", {}).get("ziel", "")
     if bool(ziel) != bool(d.get("geheimnisse", {}).get("ereignisse", "")):
         raise InstanzFehler("[ereignisse] ziel und [geheimnisse] ereignisse gehören zusammen")
+    m = d.get("modelle", {})
+    modell_adresse = m.get("adresse", "http://127.0.0.1:11434")
+    if not EIGENER_RECHNER.fullmatch(modell_adresse):
+        raise InstanzFehler("modelle.adresse: nur dieser Rechner, zum Beispiel http://127.0.0.1:11434")
+    modelle = {a: m[a] for a in ("texterkennung", "vorschlaege") if m.get(a)}
+    if fremd := [a for a, name in modelle.items() if not isinstance(name, str) or not MODELL.fullmatch(name)]:
+        raise InstanzFehler(f"[modelle] {', '.join(fremd)}: Name eines Modells erwartet, wie „ollama list“ ihn zeigt")
     if not KUERZEL.fullmatch(b.get("name", k)):
         raise InstanzFehler("datenbank.name: nur a–z und 0–9, vorn ein Buchstabe")
     if VERBOTEN.search(b.get("host", "")):
@@ -180,6 +193,9 @@ def aus_daten(d: Mapping[str, Any], datei: Path) -> Instanz:
         ereignis_ziel=ziel,
         meldung=str(Path(d["meldung"]["programm"]).expanduser()) if d.get("meldung", {}).get("programm") else "",
         geheimnisse=dict(d.get("geheimnisse", {})),
+        modelle=modelle,
+        modell_adresse=modell_adresse,
+        modell_kontext=int(m.get("kontext", 16_384)),
         module=frozenset(m for m, an in d.get("module", {}).items() if an),
         quellen={q: Path(p).expanduser() for q, p in d.get("quellen", {}).items()},
         texte=werte | eigene,

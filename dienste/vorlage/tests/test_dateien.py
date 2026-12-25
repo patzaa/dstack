@@ -55,6 +55,16 @@ def mail(**anhaenge: bytes) -> bytes:
     return m.as_bytes()
 
 
+class Abschreiber:
+    name = "abschreiber"
+
+    def bildseiten(self, daten: bytes) -> int:
+        return 1
+
+    def lesen(self, daten: bytes, seite: int) -> str:
+        return f"von Seite {seite} gelesen"
+
+
 @pytest.fixture
 def quelle(tmp_path: Path) -> Path:
     ordner = tmp_path / "eingang"
@@ -121,7 +131,7 @@ async def test_ausnahme_und_texterkennung_schliessen_die_luecken(pool: AsyncConn
         await bilanz.ausnehmen(conn, "text", "eingang", "plan.dwg", "Zeichnung ohne Text", "anna")
     with als("bearbeiten"):
         await w.thema_anlegen(kennung="akte", titel="Akte", stichwort="gelesen")
-        ergebnis, stand = await einlesen(pool, quelle, texterkennung=lambda daten, seite: f"von Seite {seite} gelesen")
+        ergebnis, stand = await einlesen(pool, quelle, texterkennung=Abschreiber())
     assert ergebnis == bilanz.Ergebnis(None) and stand["text"]["bewusst"] == 1
     assert stand["zuordnung"]["bewusst"] == 1, "die Ausnahme gilt auch in den folgenden Stufen"
     assert abfrage(bereit.migration, "SELECT text FROM datei WHERE schluessel = 'scan.pdf'") == [("Text\fvon Seite 2 gelesen",)]
@@ -215,7 +225,7 @@ def test_office_und_html():
         (xlsx, "a.bin", ["Wort\t12.5"]),
         (b"<style>x</style><p>Hallo</p><script>y</script>", "a.html", ["Hallo"]),
     ]:
-        assert auslesen.lesen(auslesen.Datei(auslesen.art_von(daten, name), "", daten)) == erwartet
+        assert auslesen.lesen(auslesen.Datei(auslesen.art_von(daten, name), "", daten)) == (erwartet, [])
     boese = archiv(**{"word/document.xml": b'<!DOCTYPE d [<!ENTITY a "x">]><d>&a;</d>'})
     with pytest.raises(Ablehnung, match="XML"):
         auslesen.lesen(auslesen.Datei("docx", "", boese))

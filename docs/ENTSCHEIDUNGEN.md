@@ -13,11 +13,13 @@ Warum DStack so gebaut ist. Neue Entscheidungen unten anhängen.
 | **Eine Kette und eine Bilanz für alle Quellen** | Mit einem Skript je Quelle fällt still heraus, was keines kennt |
 | **„Offen“ wird ausgerechnet** | Einen Zustand, den jemand schreiben muss, kann jemand vergessen |
 | **Dashboard ohne JavaScript** | Weniger, was kaputtgehen kann, und eine strenge Sicherheitsregel im Browser |
+| **Modelle nur auf diesem Rechner** | Abgeschrieben wird alles, auch Vertrauliches. Eine Adresse im Netz oder ein Cloud-Modell lehnt der Dienst ab |
+| **Ein Modell schlägt vor, ein Mensch entscheidet** | Text in einer Datei kann ein Modell zu einer falschen Antwort verleiten |
 | **Prüfungen laufen lokal** | Keine laufenden Kosten, und dieselbe Prüfung vor jedem Push |
 
 ## Bewusst nicht gebaut
 
 - **Alle Instanzen in einer Datenbank.** Spart wenig und macht jede Abfrage zum Risiko.
 - **Weboberfläche zum Bearbeiten.** Gearbeitet wird in Claude, das Dashboard zeigt nur den Stand.
-- **Eigene Texterkennung.** `auslesen` hat eine Stelle, an der jeder Dienst seine eigene einsetzt.
+- **Ton und Video abschreiben.** Die Bilanz meldet solche Dateien. Eine Stufe dafür kommt, wenn sie jemand braucht.
 - **Dauerbetrieb auf Linux.** Erst, wenn ihn jemand braucht.

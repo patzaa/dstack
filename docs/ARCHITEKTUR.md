@@ -53,9 +53,11 @@ Der Dienst startet nicht, wenn er mit mehr Rechten verbunden ist.
 
 1. **Bestand:** Jede Datei jeder Quelle wird gemeldet, auch unbekannte Arten.
 2. **Auspacken:** Archive und Mails werden geöffnet. Jedes Teil kommt als eigener Eintrag dazu (`archiv.zip!teil.pdf`).
-3. **Text:** PDF, Office, Mail, HTML und Text werden gelesen. Für Bilder und Scans wird eine Texterkennung eingesetzt, wenn eine da ist.
+3. **Text:** PDF, Office, Mail, HTML und Text werden gelesen. Bilder und Scans schreibt ein lokales Modell ab,
+   wenn eines eingestellt ist. Modell und Seitennummern stehen danach an der Datei.
 4. **Zuordnung:** Regeln sammeln Punkte und Belege. Ab 100 Punkten und mit klarem Abstand zum zweiten Ziel wird zugeordnet, sonst entscheidet
-   ein Mensch auf der **Prüfliste**. Agenten dürfen dort nicht im eigenen Namen entscheiden.
+   ein Mensch auf der **Prüfliste**. Ein lokales Modell kann dort etwas vorschlagen, bekommt aber keine Punkte. Agenten dürfen nicht im
+   eigenen Namen entscheiden.
 
 Eine weitere Stufe ist ein weiterer Eintrag in `kette()` in `werkzeuge.py`. Bilanz, Dashboard und Anhalten gelten dann auch für sie.
 

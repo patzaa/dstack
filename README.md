@@ -1,21 +1,24 @@
 <p align="center">
-  <img src="docs/kopf.svg" alt="DStack: zentrale Wissensdatenbank für mehrere Agenten, mit Datenanalyse an einer Stelle" width="100%">
+  <img src="docs/kopf.svg" alt="DStack: zentrale Wissensdatenbank zum Zusammenführen, Bearbeiten und Transkribieren verschiedener Datentypen, im Zusammenspiel mehrerer Agenten über MCP" width="100%">
 </p>
 
-**DStack verbindet mehrere Agenten mit einer zentralen Wissensdatenbank und wertet alle Daten an einer Stelle aus.** Dateien, Mails und
-Scans fließen in ein gemeinsames Postgres auf dem eigenen Rechner. Agenten lesen und ändern dort über feste Werkzeuge, unklare Fälle
-landen auf einer Prüfliste, und ein Dashboard zeigt den Stand. Gebaut ist das als Baukasten aus kleinen, geprüften Teilen.
+**DStack ist eine zentrale Wissensdatenbank zum Zusammenführen, Bearbeiten und Transkribieren verschiedener Datentypen, im Zusammenspiel
+mehrerer Agenten über MCP.** PDFs, Office-Dateien, Mails, Archive und Scans landen in einem gemeinsamen Postgres auf dem eigenen Rechner.
+Dort werden sie an einer Stelle ausgewertet: Agenten arbeiten über feste Werkzeuge, Unklares kommt auf eine Prüfliste, ein Dashboard zeigt
+den Stand. Gebaut ist das als Baukasten aus kleinen, geprüften Teilen.
 
 - **Mehrere Agenten, ein Wissen:** Claude Desktop über die mitgelieferte Erweiterung, andere Agenten direkt über MCP. Jeder Zugang hat ein
   eigenes Token und eine eigene Rolle.
-- **Modular:** 14 Bausteine, die man einzeln kopiert. Der Code gehört danach dem Dienst.
+- **Eigene Texterkennung und lokale Modelle:** Scans und Bilder schreibt ein Modell auf demselben Rechner ab. Bei unklaren Dateien schlägt
+  es ein Ziel vor. Dafür verlässt kein Inhalt den Rechner.
+- **Modular:** 15 Bausteine, die man einzeln kopiert. Der Code gehört danach dem Dienst.
 - **Getrennt:** Jede Firma, jedes Department oder jedes Team bekommt eine eigene Instanz mit eigener Datenbank, eigenen Schlüsseln und
   eigener Sicherung. Der Code ist für alle derselbe.
 - **Nachvollziehbar:** Jeder Aufruf gehört zu einer Person und steht im Protokoll. Änderungen lassen sich zurücknehmen.
 - **Vollständig:** Keine Datei geht still verloren. Eine Bilanz zählt nach jeder Stufe nach.
 
 [Aufbau](#aufbau) · [Schnellstart](#schnellstart) · [Bausteine](#bausteine) · [Weg einer Anfrage](#weg-einer-anfrage) ·
-[Dateien einlesen](#dateien-einlesen) · [Eigener Dienst](#eigener-dienst) · [Betrieb](#betrieb)
+[Dateien einlesen](#dateien-einlesen) · [Lokale Modelle](#lokale-modelle) · [Eigener Dienst](#eigener-dienst) · [Betrieb](#betrieb)
 
 ## Aufbau
 
@@ -27,7 +30,7 @@ Darin stehen Name, Adressen, Module und Quellen, nie ein Geheimnis.
 ## Schnellstart
 
 Voraussetzungen: macOS oder Linux, [uv](https://docs.astral.sh/uv/) und Postgres 18. Node wird nur für die Erweiterung und die Prüfungen
-gebraucht. Dauerbetrieb und Sicherung sind für macOS geschrieben.
+gebraucht, [Ollama](https://ollama.com) nur für lokale Modelle. Dauerbetrieb und Sicherung sind für macOS geschrieben.
 
 ```bash
 export DSTACK_INSTANZEN=~/meine-instanzen     # eigener, privater Ordner
@@ -43,7 +46,7 @@ Befehle.
 
 ## Bausteine
 
-![Vierzehn Bausteine in den Gruppen Grundlage, Ändern, Dateien und Sehen, dazu Brücke, Sicherung und Befehl](docs/bausteine.svg)
+![Fünfzehn Bausteine in den Gruppen Grundlage, Ändern, Dateien und Sehen, dazu Brücke, Sicherung und Befehl](docs/bausteine.svg)
 
 | Baustein | Aufgabe |
 | --- | --- |
@@ -58,6 +61,7 @@ Befehle.
 | [`ereignisse`](registry/ereignisse) | Andere Systeme benachrichtigen, unterschrieben und mit Wiederholung |
 | [`bilanz`](registry/bilanz) | Eine Kette für alle Quellen, jede Stufe wird nachgezählt |
 | [`auslesen`](registry/auslesen) | Text aus PDF, Office, Mail, HTML und Archiv, aus Bildern mit eigener Texterkennung |
+| [`modelle`](registry/modelle) | Lokale Modelle: Scans abschreiben, Vorschläge für die Prüfliste machen |
 | [`zuordnung`](registry/zuordnung) | Dateien nach Regeln einem Ziel zuordnen, mit Belegen |
 | [`pruefliste`](registry/pruefliste) | Offene Fragen mit Vorschlägen, von Menschen entschieden |
 | [`dashboard`](registry/dashboard) | Bilanz, Prüfliste und Aufrufe im Browser, ohne JavaScript |
@@ -81,6 +85,24 @@ Claude kann beantragen, aber nicht zustimmen. Das Ja gibt ein Mensch am Terminal
 
 „Offen“ wird nie geschrieben, sondern ausgerechnet: Bestand minus alles, was einen Zustand hat. Eine vergessene Datei fällt deshalb immer
 auf. Was keine Regel sicher zuordnet, entscheidet ein Mensch auf der Prüfliste.
+
+## Lokale Modelle
+
+In `instanz.toml` steht, welches Modell welche Aufgabe hat. Ohne Eintrag läuft alles wie zuvor, und Scans bleiben als Lücke sichtbar.
+
+```toml
+[modelle]
+texterkennung = "…"     # schreibt Scans und Bilder ab, Seite für Seite; muss Bilder verstehen
+vorschlaege = "…"       # schlägt auf der Prüfliste ein Ziel vor
+```
+
+- **Auf dem eigenen Rechner:** Erlaubt ist nur Ollama auf derselben Maschine. Modelle, die Ollama in die Cloud weiterreicht, werden
+  abgelehnt.
+- **Nichts Halbes:** Bricht ein Modell mitten in einer Seite ab, gilt die Datei als gescheitert und nicht als gelesen.
+- **Nachvollziehbar:** An jeder Datei steht, welches Modell welche Seiten abgeschrieben hat.
+- **Vorschlagen, nicht entscheiden:** Ein Vorschlag zählt nur mit einer Stelle, die wörtlich im Text steht. Das letzte Wort hat ein Mensch.
+
+Ton und Video schreibt DStack noch nicht ab. Solche Dateien meldet die Bilanz als Lücke.
 
 ## Eigener Dienst
 

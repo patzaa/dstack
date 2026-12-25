@@ -1,7 +1,7 @@
 {
   "name": "dstack",
   "version": "0.1.0",
-  "zweck": "Zentrale Wissensdatenbank für mehrere Agenten, mit Datenanalyse an einer Stelle",
+  "zweck": "Zentrale Wissensdatenbank zum Zusammenführen, Bearbeiten und Transkribieren verschiedener Datentypen, im Zusammenspiel mehrerer Agenten über MCP",
   "bausteine": {
     "db": {
       "version": "0.1.0",
@@ -45,7 +45,7 @@
       ]
     },
     "instanz": {
-      "version": "0.1.0",
+      "version": "0.2.0",
       "zweck": "Eine Einstellungsdatei je Instanz, Platzhalter für Texte, Prüfung auf Zusammenstöße. Geheimnisse nur als Verweis.",
       "dateien": [
         "registry/instanz/instanz.py"
@@ -108,7 +108,7 @@
       ]
     },
     "auslesen": {
-      "version": "0.1.0",
+      "version": "0.2.0",
       "zweck": "Text aus PDF, Office, Mail, Archiv und Text. Teile werden ausgepackt, Unlesbares wird gemeldet.",
       "dateien": [
         "registry/auslesen/auslesen.py"
@@ -118,6 +118,21 @@
       ],
       "braucht": [
         "bilanz"
+      ]
+    },
+    "modelle": {
+      "version": "0.1.0",
+      "zweck": "Eigene Modelle auf diesem Rechner: Scans abschreiben, Vorschläge für die Prüfliste. Nichts geht nach außen.",
+      "dateien": [
+        "registry/modelle/modelle.py"
+      ],
+      "pakete": [
+        "httpx>=0.28",
+        "pillow>=12",
+        "pypdfium2>=5"
+      ],
+      "braucht": [
+        "kern"
       ]
     },
     "pruefliste": {
@@ -132,7 +147,7 @@
       ]
     },
     "zuordnung": {
-      "version": "0.1.0",
+      "version": "0.2.0",
       "zweck": "Dateien nach Regeln einem Ziel zuordnen, Unklares geht auf die Prüfliste.",
       "dateien": [
         "registry/zuordnung/zuordnung.py"

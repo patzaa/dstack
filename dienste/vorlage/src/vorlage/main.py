@@ -28,7 +28,7 @@ import psycopg
 import uvicorn
 from psycopg_pool import AsyncConnectionPool
 
-from .bausteine import auslesen, bilanz, db, ereignisse, freigabe, tls
+from .bausteine import auslesen, bilanz, db, ereignisse, freigabe, modelle, tls
 from .bausteine import instanz as instanzen
 from .bausteine.anmeldung import Anmeldung, Verzeichnis
 from .bausteine.instanz import Instanz
@@ -121,11 +121,21 @@ async def _stand(pool: AsyncConnectionPool, stufen: tuple[bilanz.Stufe, ...]) ->
             print(f"  {stufe}: {anzahl} × {grund}")
 
 
+def _modell(i: Instanz, aufgabe: str) -> modelle.Modell | None:
+    if aufgabe not in i.modelle:
+        return None
+    modell = modelle.Modell(i.modelle[aufgabe], i.modell_adresse, i.modell_kontext)
+    modell.pruefen()
+    return modell
+
+
 async def _einlesen(i: Instanz) -> int:
     quellen = dict(i.quellen)
     if not quellen:
         sys.exit("[quellen] ist leer: Name und Ordner in instanz.toml eintragen")
-    pool, stufen = await _pool(i), kette(quellen)
+    schrift = _modell(i, "texterkennung")
+    stufen = kette(quellen, modelle.Texterkennung(schrift) if schrift else None, _modell(i, "vorschlaege"))
+    pool = await _pool(i)
     try:
         async with pool.connection() as conn:
             for quelle, neu in (await auslesen.bestand_aufnehmen(conn, quellen)).items():

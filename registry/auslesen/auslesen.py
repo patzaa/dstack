@@ -4,7 +4,7 @@ Die Art entscheidet der Inhalt, nicht die Endung. Archive und Mails werden ausge
 mit dem Schlüssel `archiv.zip!teil.pdf` und durchläuft dieselbe Kette. Was dieser Baustein nicht lesen kann, meldet er als Fehler:
 
     unbekannte Dateiart      eigenen Leser eintragen oder die Datei mit Grund ausnehmen
-    Seite ist ein Scan       `texterkennung` angeben (eigenes Programm oder Modell), sonst bleibt die Datei als Lücke stehen
+    Seite ist ein Scan       `texterkennung` angeben (Baustein `modelle` oder eigenes Programm), sonst bleibt die Datei eine Lücke
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 from xml.etree import ElementTree
 
 from psycopg import AsyncConnection
@@ -43,6 +43,10 @@ CREATE TABLE datei (
 CREATE INDEX datei_sha256 ON datei (sha256);
 CREATE INDEX datei_suche ON datei USING gin (to_tsvector('simple', text));
 """
+MIGRATION_2 = """
+ALTER TABLE datei ADD COLUMN erkannt_mit text, ADD COLUMN erkannte_seiten int[] NOT NULL DEFAULT '{}',
+    ADD CHECK ((erkannt_mit IS NULL) = (erkannte_seiten = '{}'));
+"""
 
 TEIL = "!"
 MAX_BYTES = 200_000_000
@@ -51,7 +55,15 @@ MAX_TEILE = 20_000
 
 Seiten = list[str]
 Leser = Callable[[bytes], Seiten]
-Texterkennung = Callable[[bytes, int], str]  # (PDF oder Bild, Seite ab 1) → Text
+
+
+class Texterkennung(Protocol):
+    @property
+    def name(self) -> str: ...  # steht an jeder Datei, die damit gelesen wurde
+
+    def bildseiten(self, daten: bytes) -> int: ...
+
+    def lesen(self, daten: bytes, seite: int) -> str: ...  # PDF oder Bild, Seite ab 1
 
 
 @dataclass(frozen=True)
@@ -181,7 +193,7 @@ def _bemalt(seite: Any) -> bool:
     return inhalt is not None and bool(inhalt.get_data().strip())
 
 
-def _pdf(daten: bytes, texterkennung: Texterkennung | None) -> Seiten:
+def _pdf(daten: bytes, texterkennung: Texterkennung | None) -> tuple[Seiten, list[int]]:
     from pypdf import PdfReader
     from pypdf.errors import PdfReadError
 
@@ -197,20 +209,24 @@ def _pdf(daten: bytes, texterkennung: Texterkennung | None) -> Seiten:
     if scans and texterkennung is None:
         raise Ablehnung(f"{len(scans)} von {len(seiten)} Seiten sind Scans, und es ist keine Texterkennung eingerichtet.")
     for nr in scans:
-        seiten[nr - 1] = texterkennung(daten, nr)  # type: ignore[misc]
-    return seiten
+        seiten[nr - 1] = texterkennung.lesen(daten, nr)  # type: ignore[union-attr]
+    return seiten, scans
 
 
-def lesen(datei: Datei, texterkennung: Texterkennung | None = None, leser: Mapping[str, Leser] = LESER) -> Seiten:
+def lesen(
+    datei: Datei, texterkennung: Texterkennung | None = None, leser: Mapping[str, Leser] = LESER
+) -> tuple[Seiten, list[int]]:
+    """Text je Seite, dazu die Nummern der Seiten, die eine Texterkennung abgeschrieben hat."""
     if datei.art == "pdf":
         return _pdf(datei.daten, texterkennung)
     if datei.art == "bild":
         if texterkennung is None:
             raise Ablehnung("Bild, und es ist keine Texterkennung eingerichtet.")
-        return [texterkennung(datei.daten, 1)]
+        nummern = list(range(1, texterkennung.bildseiten(datei.daten) + 1))
+        return [texterkennung.lesen(datei.daten, nr) for nr in nummern], nummern
     if datei.art not in leser:
         raise Ablehnung(f"Für die Dateiart {datei.art} gibt es keinen Leser.")
-    return leser[datei.art](datei.daten)
+    return leser[datei.art](datei.daten), []
 
 
 def teile(datei: Datei) -> Iterator[tuple[str, bytes]]:
@@ -310,11 +326,23 @@ async def ablegen(
 ) -> None:
     """Stufe 2: Text jeder Seite in die Datenbank."""
     datei = oeffnen(quellen, quelle, schluessel)
-    seiten = lesen(datei, texterkennung, leser)
+    seiten, erkannt = lesen(datei, texterkennung, leser)
     text = "\f".join(seiten).replace("\x00", "")
     await conn.execute(
-        """INSERT INTO datei (quelle, schluessel, sha256, art, bytes, seiten, text) VALUES (%s, %s, %s, %s, %s, %s, %s)
+        """INSERT INTO datei (quelle, schluessel, sha256, art, bytes, seiten, text, erkannt_mit, erkannte_seiten)
+           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
            ON CONFLICT (quelle, schluessel) DO UPDATE SET sha256 = excluded.sha256, art = excluded.art, bytes = excluded.bytes,
-               seiten = excluded.seiten, text = excluded.text, gelesen_am = now()""",
-        (quelle, schluessel, datei.sha256, datei.art, len(datei.daten), len(seiten), text),
+               seiten = excluded.seiten, text = excluded.text, erkannt_mit = excluded.erkannt_mit,
+               erkannte_seiten = excluded.erkannte_seiten, gelesen_am = now()""",
+        (
+            quelle,
+            schluessel,
+            datei.sha256,
+            datei.art,
+            len(datei.daten),
+            len(seiten),
+            text,
+            texterkennung.name if texterkennung and erkannt else None,
+            erkannt,
+        ),
     )

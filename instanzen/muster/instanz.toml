@@ -25,6 +25,11 @@ skills = true
 [quellen]                           # Ordner, die eingelesen werden: Name = Pfad
 # eingang = "~/Eingang"
 
+# [modelle]                         # eigene Modelle in Ollama auf diesem Rechner, Namen wie in „ollama list“
+# texterkennung = "…"               # schreibt Scans und Bilder ab; braucht ein Modell, das Bilder versteht
+# vorschlaege = "…"                 # schlägt auf der Prüfliste ein Ziel vor, entscheidet nie
+# kontext = 16384
+
 [geheimnisse]
 # tls = "op://Tresor/Eintrag/seed"  # mindestens 32 zufällige Zeichen
 # ereignisse = "op://Tresor/Eintrag/schluessel"

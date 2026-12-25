@@ -33,9 +33,9 @@
       }
     },
     "instanz": {
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dateien": {
-        "instanz.py": "a3ccdda3ee47f6ea1973bc805ad93bbe80fb3c13d2f169aeb9eec399404c331c"
+        "instanz.py": "0cd0db3e783c3d6cba7d0450f41e62215034acd796ce848acc42d5aaa1be6b92"
       }
     },
     "tls": {
@@ -63,9 +63,9 @@
       }
     },
     "auslesen": {
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dateien": {
-        "auslesen.py": "af3cf15df7f2fa9eb436ee1dfc79f23f76b6ab80ed7a5a527fc38e7412d4be8b"
+        "auslesen.py": "8f12f98f3c47569000479962a321eb14029475757b9a9a234201cda8fc2ff5f6"
       }
     },
     "pruefliste": {
@@ -75,15 +75,21 @@
       }
     },
     "zuordnung": {
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dateien": {
-        "zuordnung.py": "cd3e797c524c59d531fe1e05a154ba254e5319fdbafbfbb22af2effdd6a11e04"
+        "zuordnung.py": "0e6cd06c78199bcee4e89aad9f2ca494d9105deacdfbf555ff6283c8b8252060"
       }
     },
     "dashboard": {
       "version": "0.1.0",
       "dateien": {
         "dashboard.py": "c95d9d96e8940587aae5f52aef1ed2cc3d22b6fe4e1ec3181d34c8a143b9488a"
+      }
+    },
+    "modelle": {
+      "version": "0.1.0",
+      "dateien": {
+        "modelle.py": "a7f6cc9a5e1eb7c15fc5aad9758166d87327eaae07feddbfb699abf881702e74"
       }
     }
   }

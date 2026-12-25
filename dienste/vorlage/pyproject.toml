@@ -8,9 +8,11 @@ dependencies = [
     "cryptography>=46",
     "httpx>=0.28",
     "mcp>=2.3,<3",
+    "pillow>=12",
     "psycopg[binary]>=3.3",
     "psycopg-pool>=3.3",
     "pypdf>=6",
+    "pypdfium2>=5",
     "starlette>=1",
     "uvicorn>=0.40",
 ]

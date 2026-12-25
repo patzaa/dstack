@@ -2,6 +2,8 @@
 
 Eine Regel nennt mögliche Ziele mit Beleg und Gewicht. Zugeordnet wird nur, wenn ein Ziel genug Gewicht hat und deutlich vor dem
 zweiten liegt. Bei jeder Zuordnung steht, welche Regel sie warum getroffen hat. Was ein Mensch entscheidet, ändert keine Regel.
+
+Ein Modell kann dem Menschen dazu einen Vorschlag machen (`vorschlag`). Es bekommt kein Gewicht und ordnet nie selbst zu.
 """
 
 from __future__ import annotations
@@ -31,6 +33,8 @@ CREATE TABLE zuordnung (
 );
 CREATE INDEX zuordnung_ziel ON zuordnung (ziel);
 """
+
+Vorschlag = Callable[[AsyncConnection, str], Awaitable[dict[str, str] | None]]  # (Verbindung, Text) → Eintrag mit "modell"
 
 ART = "zuordnung"
 GENUG = 100  # so viel Gewicht braucht ein Ziel mindestens
@@ -85,7 +89,18 @@ async def _eintragen(
     )
 
 
-async def zuordnen(conn: AsyncConnection, quelle: str, schluessel: str, regeln: Sequence[Regel]) -> str | None:
+async def _vorschlag(conn: AsyncConnection, fall: str, text: str, vorschlag: Vorschlag) -> list[dict[str, str]]:
+    """Fragt das Modell je Fall nur einmal. Ein offener Fall behält seinen Vorschlag."""
+    zeile = await (await conn.execute("SELECT vorschlaege FROM fall WHERE art = %s AND schluessel = %s", (ART, fall))).fetchone()
+    if zeile is not None:
+        return [v for v in zeile[0] if v.get("modell")]
+    neu = await vorschlag(conn, text)
+    return [neu] if neu else []
+
+
+async def zuordnen(
+    conn: AsyncConnection, quelle: str, schluessel: str, regeln: Sequence[Regel], vorschlag: Vorschlag | None = None
+) -> str | None:
     """Stufe der Kette: zuordnen oder fragen."""
     if await (
         await conn.execute("SELECT 1 FROM zuordnung WHERE quelle = %s AND schluessel = %s AND durch_mensch", (quelle, schluessel))
@@ -106,8 +121,11 @@ async def zuordnen(conn: AsyncConnection, quelle: str, schluessel: str, regeln: 
         {"antwort": z, "titel": z, "beleg": " | ".join(s.belege)[:500], "gewicht": str(s.gewicht)}
         for z, s in list(staende.items())[:10]
     ]
+    fall = json.dumps([quelle, schluessel], ensure_ascii=False)
+    if vorschlag is not None:
+        vorschlaege += await _vorschlag(conn, fall, zeile[0], vorschlag)
     frage = "Mehrere Ziele kommen infrage." if len(staende) > 1 else "Kein Ziel ist sicher genug."
-    await fragen(conn, ART, json.dumps([quelle, schluessel], ensure_ascii=False), frage, vorschlaege)
+    await fragen(conn, ART, fall, frage, vorschlaege)
     return WARTET
 
 
