@@ -161,4 +161,7 @@ scripts/pruefen.sh                            # alle Prüfungen, lokal und gleic
 Der Rauchtest darin baut eine ganze Instanz auf, fragt sie über die echte Erweiterung ab, liest Dateien ein, sichert und spielt zurück.
 Regeln für Agenten: [`AGENTS.md`](AGENTS.md). Mehr: [Architektur](docs/ARCHITEKTUR.md) · [Entscheidungen](docs/ENTSCHEIDUNGEN.md).
 
-Die Arbeitsweise mit kopierten Bausteinen stammt von [mstack](https://github.com/markustripp/mstack), siehe [LIZENZEN.md](LIZENZEN.md).
+## Lizenz
+
+[MIT](LICENSE). Die Arbeitsweise mit kopierten Bausteinen stammt von [mstack](https://github.com/markustripp/mstack), siehe
+[LIZENZEN.md](LIZENZEN.md).
