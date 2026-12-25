@@ -82,5 +82,5 @@ Auf Linux gibt es noch keine Entsprechung.
 
 **Auf dem Rechner die automatische Abmeldung ausschalten** (Systemeinstellungen, Datenschutz & Sicherheit, Weitere Optionen). Sonst beendet
 macOS nach der eingestellten Zeit alle Dienste. Bricht ein Programm die Abmeldung ab, startet launchd abgestürzte Dienste und Aufträge mit
-festem Abstand nicht mehr von selbst, bis sich jemand neu anmeldet. Zu erkennen an `on-demand count = 1` in `launchctl print gui/$(id -u)`.
+festem Abstand nicht mehr von selbst, bis sich jemand neu anmeldet. Im Systemprotokoll steht dann bei launchd „domain in on-demand-only mode“.
 Bis dahin startet `launchctl kickstart gui/$(id -u)/dstack.<kürzel>.dienst` von Hand. Von außen auf `/gesund` prüfen.
